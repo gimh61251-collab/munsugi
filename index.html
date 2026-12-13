@@ -1,0 +1,2941 @@
+<!DOCTYPE html>
+<html lang="ko" class="h-full bg-stone-50">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전통건축의 미학, 주련(柱聯)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf.js CDN (PDF 출력용) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        traditional: {
+                            wood: '#4a3728',
+                            gold: '#cfac62',
+                            dancheong: '#1a5e55',
+                            pillar: '#802a2a',
+                            ink: '#111111'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+
+        .font-traditional {
+            font-family: 'Gowun Batang', serif;
+        }
+        .font-calligraphy {
+            font-family: 'Nanum Brush Script', cursive;
+        }
+        .font-hero-brush {
+            font-family: 'East Sea Dokdo', 'Nanum Brush Script', cursive;
+        }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        /* 전통 한지·목재 서첩 시트 스타일 (밝은 한지 톤) */
+        .archive-page-sheet {
+            background-color: #faf7f2;
+            border: 1px solid #d6cbb8;
+            box-shadow: 0 4px 18px rgba(74, 55, 40, 0.08);
+            box-sizing: border-box;
+        }
+
+        /* 기하학적 전통 창살·한지 텍스처 플레이스홀더 (밝은 톤) */
+        .traditional-lattice-bg {
+            background-color: #f4efe6;
+            background-image:
+                linear-gradient(to right, rgba(161, 130, 86, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(161, 130, 86, 0.14) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* 주련 세로쓰기 컴포넌트 */
+        .vertical-text {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            letter-spacing: 0.25em;
+        }
+
+        /* 기둥번호 배지를 상부 한자 주련(우측 주련 박스)을 기준으로 정확히 중심 정렬 */
+        .pillar-unit-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .pillar-box-and-badge-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f5f5f4;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #d6d3d1;
+            border-radius: 3px;
+        }
+
+        /* PDF 인쇄 및 html2pdf 강제 페이지 나눔 전용 클래스 (불필요한 공백 방지) */
+        .pdf-force-break {
+            display: block;
+            height: 0;
+            margin: 0;
+            padding: 0;
+            page-break-after: always !important;
+            break-after: page !important;
+        }
+        .pdf-page-unit {
+            page-break-inside: auto !important;
+            break-inside: auto !important;
+            margin-bottom: 0 !important;
+        }
+        .pdf-avoid-break {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+        .pdf-keep-with-next {
+            page-break-after: avoid !important;
+            break-after: avoid !important;
+        }
+        /* PDF 출력 시 A4 판면 균형 맞춤 및 불필요한 상·하단 공백 제거 */
+        .pdf-export-mode {
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        .pdf-export-mode .archive-page-sheet {
+            padding: 6mm 7mm !important;
+            margin: 0 !important;
+            border-radius: 10px !important;
+            box-shadow: none !important;
+        }
+        .pdf-export-mode .pdf-avoid-break,
+        .pdf-export-mode .pillar-unit-wrapper,
+        .pdf-export-mode table,
+        .pdf-export-mode tr,
+        .pdf-export-mode img {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        /* 세로 모드(A4 Portrait) 기본 인쇄 규격 */
+        @page {
+            size: A4 portrait;
+            margin: 8mm 6mm 8mm 6mm;
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #111111 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .archive-page-sheet {
+                box-shadow: none !important;
+                border: 1px solid #d6cbb8 !important;
+                margin: 0 !important;
+                padding: 8mm !important;
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-full flex flex-col bg-stone-50 text-stone-800 antialiased dark:bg-stone-900 dark:text-stone-100">
+
+    <!-- 상단 통합 내비게이션 바 -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-stone-950/95 backdrop-blur-sm border-b border-stone-200 dark:border-stone-800 shadow-sm no-print">
+        <div class="max-w-4xl mx-auto px-4 py-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-3">
+                <button type="button" onclick="goHomeCover()" class="flex items-center gap-2.5 text-left group">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-800 text-white shadow-sm group-hover:bg-amber-700 transition">
+                        <i class="fa-solid fa-gopuram text-sm"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-bold font-traditional text-stone-900 dark:text-white tracking-tight">
+                            전통건축의 미학, 주련(柱聯)
+                        </h1>
+                        <p class="text-[10px] text-amber-800 dark:text-amber-400 font-medium">
+                            주련에 담긴 옛사람의 지혜 · 디지털 서첩
+                        </p>
+                    </div>
+                </button>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="goHomeCover()" class="rounded-xl bg-stone-100 hover:bg-amber-50 text-stone-800 hover:text-amber-900 border border-stone-300 hover:border-amber-400 font-bold text-xs px-3 py-2 shadow-sm flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-house text-amber-800"></i>
+                        <span>홈 표지</span>
+                    </button>
+                    <button type="button" onclick="saveAllHomeChanges()" class="rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs px-3.5 py-2 shadow-sm flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>전체 저장하기</span>
+                    </button>
+                    <button type="button" onclick="openAddAssetModal()" class="rounded-xl bg-amber-700 hover:bg-amber-600 text-white font-bold text-xs px-3.5 py-2 shadow-sm flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-circle-plus"></i>
+                        <span>신규 유산 등록</span>
+                    </button>
+                    <button type="button" onclick="openSettingsModal()" title="설정 · 회원 및 버전 관리" class="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-100 border border-stone-200 text-stone-600 hover:bg-stone-200 dark:bg-stone-800 dark:border-stone-700 dark:text-stone-300 transition">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                    <button type="button" onclick="toggleDarkMode()" title="배경 톤 전환" class="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-100 border border-stone-200 text-stone-600 hover:bg-stone-200 dark:bg-stone-800 dark:border-stone-700 dark:text-stone-300 transition">
+                        <i class="fa-regular fa-moon dark:hidden"></i>
+                        <i class="fa-regular fa-sun hidden dark:block text-amber-400"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 실시간 검색 바 -->
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-200/80 dark:border-stone-800">
+                <div class="relative w-full sm:w-72 shrink-0">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-stone-400">
+                        <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    </span>
+                    <input type="text" id="main-search-input" oninput="handleSearch()" placeholder="건축물명, 한자, 음독, 주해 검색..." class="w-full rounded-xl border border-stone-200 bg-stone-50 py-1.5 pl-8 pr-3 text-xs text-stone-800 placeholder-stone-400 outline-none focus:border-amber-600 focus:bg-white dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 알림 토스트 배너 -->
+    <div id="custom-toast" class="hidden fixed bottom-5 right-5 bg-white text-stone-800 border border-amber-400 text-xs rounded-xl px-4 py-3 shadow-xl z-50 flex items-center gap-2 no-print">
+        <i class="fa-solid fa-circle-info text-amber-700" id="toast-icon"></i>
+        <span id="toast-message">메시지</span>
+    </div>
+
+    <!-- 메인 세로 서첩 컨테이너 (A4 세로 판형 중앙 정렬) -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6 space-y-6" id="printable-area">
+        <!-- [표지면 Hero & 중앙 테마별 폴더 구역] (목록 보기일 때 표시) -->
+        <section id="cover-hero-section" class="rounded-3xl overflow-hidden border border-amber-900/20 bg-gradient-to-br from-[#faf6ee] via-[#f4ece0] to-[#ebe0cf] shadow-md p-6 sm:p-8 space-y-6 relative no-print">
+            <!-- 상단 표지 타이틀 & 우측 목조 기둥 주련 일러스트 구성 (종교적 요소 완전 배제) -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <!-- 좌측: 묵필 붓글씨 원형 원문 타이틀 -->
+                <div class="md:col-span-7 flex flex-col items-center md:items-start text-center md:text-left space-y-3 relative">
+                    <div class="relative py-2">
+                        <!-- 은은한 먹선 원형(一筆圓) 장식 -->
+                        <svg class="w-64 h-64 sm:w-80 sm:h-80 text-stone-800/15 absolute -top-6 -left-6 pointer-events-none" viewBox="0 0 200 200" fill="none">
+                            <path d="M100 18 C150 18, 184 55, 182 104 C180 152, 142 184, 94 182 C46 180, 16 142, 19 94 C22 50, 56 22, 92 20" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-dasharray="4 2 180 6 40 3"/>
+                        </svg>
+                        <h2 class="relative font-hero-brush text-[5.5rem] sm:text-[7.5rem] lg:text-[8.5rem] leading-[0.82] text-stone-900 tracking-normal drop-shadow-sm select-none">
+                            생각하는<br>
+                            <span class="text-[#7c1d18]">문화유산</span>
+                        </h2>
+                    </div>
+
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-900/10 border border-amber-800/25 text-amber-950 text-sm sm:text-base font-traditional font-bold shadow-sm">
+                        <i class="fa-solid fa-feather-pointed text-amber-800 text-xs"></i>
+                        <span>전통건축의 미학, 주련(柱聯)</span>
+                    </div>
+
+                    <div class="w-full max-w-md px-4 py-2 rounded-xl bg-[#4a321f] text-[#f7efe2] text-xs sm:text-sm font-traditional tracking-wider text-center shadow-sm">
+                        — 주련(柱聯) 을 읽고, 역사와 가치를 생각한다. —
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1 text-xs font-traditional font-bold text-stone-700">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-book-open text-amber-800"></i> 한문 해설</span>
+                        <span class="text-stone-300">|</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-scroll text-amber-800"></i> 역사 이야기</span>
+                        <span class="text-stone-300">|</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-landmark text-amber-800"></i> 문화유산의 가치</span>
+                    </div>
+                </div>
+
+                <!-- 우측: 제시된 실제 주련 2기 판각 재현 (古柏晩松追遠碧 / 春花秋葉感時紅) 및 사진 교체 지원 -->
+                <div class="md:col-span-5 flex flex-col items-center gap-2">
+                    <div class="relative px-6 py-4 rounded-2xl bg-gradient-to-b from-[#5c3d28] via-[#482e1d] to-[#362113] border-2 border-[#7a5438] shadow-md flex items-center justify-center gap-3.5">
+                        <!-- 기둥 상단 단청 처마 모티브 바 -->
+                        <div class="absolute top-0 inset-x-0 h-2.5 bg-gradient-to-r from-[#1f5c52] via-[#9e2a22] to-[#1f5c52] rounded-t-xl"></div>
+
+                        <!-- 좌측 주련 판각 (古柏晩松追遠碧) -->
+                        <label id="cover-pillar-slot-1" title="클릭하여 표지 좌측 주련 사진 교체" class="cursor-pointer w-14 sm:w-16 h-64 sm:h-72 rounded-sm border border-amber-400/40 shadow-lg overflow-hidden relative group flex flex-col items-center justify-between py-2.5 px-1 select-none" style="background: repeating-linear-gradient(90deg, #3b2516 0px, #331f12 2px, #442b1a 4px, #2c1a0f 7px);">
+                            <div id="cover-pillar-1-content" class="w-full h-full flex flex-col items-center justify-between text-[#ede7dc] font-calligraphy text-2xl sm:text-[26px] leading-none tracking-tighter drop-shadow-[0_1px_1px_rgba(0,0,0,0.85)]">
+                                <span>古</span><span>柏</span><span>晩</span><span>松</span><span>追</span><span>遠</span><span>碧</span>
+                            </div>
+                            <span class="opacity-0 group-hover:opacity-100 transition absolute inset-x-0 bottom-0 bg-black/75 text-[9px] text-amber-200 text-center py-0.5 font-sans">사진 교체</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="replaceCoverPillarImage(event, 1)">
+                        </label>
+
+                        <!-- 우측 주련 판각 (春花秋葉感時紅) -->
+                        <label id="cover-pillar-slot-2" title="클릭하여 표지 우측 주련 사진 교체" class="cursor-pointer w-14 sm:w-16 h-64 sm:h-72 rounded-sm border border-amber-400/40 shadow-lg overflow-hidden relative group flex flex-col items-center justify-between py-2.5 px-1 select-none" style="background: repeating-linear-gradient(90deg, #382214 0px, #2e1b0f 2px, #422918 5px, #29180e 8px);">
+                            <div id="cover-pillar-2-content" class="w-full h-full flex flex-col items-center justify-between text-[#ede7dc] font-calligraphy text-2xl sm:text-[26px] leading-none tracking-tighter drop-shadow-[0_1px_1px_rgba(0,0,0,0.85)]">
+                                <span>春</span><span>花</span><span>秋</span><span>葉</span><span>感</span><span>時</span><span>紅</span>
+                            </div>
+                            <span class="opacity-0 group-hover:opacity-100 transition absolute inset-x-0 bottom-0 bg-black/75 text-[9px] text-amber-200 text-center py-0.5 font-sans">사진 교체</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="replaceCoverPillarImage(event, 2)">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 중앙 배치: 각 테마별 폴더 선택 그리드 -->
+            <div class="pt-5 border-t border-amber-900/15 space-y-3">
+                <div class="text-center space-y-0.5">
+                    <h3 class="text-sm font-bold font-traditional text-stone-900">전통건축 테마별 주련 폴더</h3>
+                    <p class="text-[11px] text-stone-500">열람하실 전통건축 유형 폴더를 선택하세요</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 max-w-4xl mx-auto">
+                    <button type="button" onclick="enterThemeFromCover('전통가옥')" id="theme-btn-house" class="theme-menu-btn flex flex-col items-center justify-center p-3.5 rounded-2xl bg-white/90 hover:bg-white text-stone-800 border border-stone-200 hover:border-amber-600 shadow-sm transition">
+                        <i class="fa-solid fa-house-chimney text-lg text-amber-800 mb-1"></i>
+                        <span class="text-xs font-bold font-traditional">전통가옥</span>
+                        <span id="count-house" class="text-[10px] mt-0.5 text-stone-500 font-mono">0</span>
+                    </button>
+
+                    <button type="button" onclick="enterThemeFromCover('정자')" id="theme-btn-pavilion" class="theme-menu-btn flex flex-col items-center justify-center p-3.5 rounded-2xl bg-white/90 hover:bg-white text-stone-800 border border-stone-200 hover:border-amber-600 shadow-sm transition">
+                        <i class="fa-solid fa-archway text-lg text-amber-800 mb-1"></i>
+                        <span class="text-xs font-bold font-traditional">정자 · 누정</span>
+                        <span id="count-pavilion" class="text-[10px] mt-0.5 text-stone-500 font-mono">0</span>
+                    </button>
+
+                    <button type="button" onclick="enterThemeFromCover('서원')" id="theme-btn-seowon" class="theme-menu-btn flex flex-col items-center justify-center p-3.5 rounded-2xl bg-white/90 hover:bg-white text-stone-800 border border-stone-200 hover:border-amber-600 shadow-sm transition">
+                        <i class="fa-solid fa-book-bookmark text-lg text-amber-800 mb-1"></i>
+                        <span class="text-xs font-bold font-traditional">서원</span>
+                        <span id="count-seowon" class="text-[10px] mt-0.5 text-stone-500 font-mono">0</span>
+                    </button>
+
+                    <button type="button" onclick="enterThemeFromCover('사당')" id="theme-btn-sadang" class="theme-menu-btn flex flex-col items-center justify-center p-3.5 rounded-2xl bg-white/90 hover:bg-white text-stone-800 border border-stone-200 hover:border-amber-600 shadow-sm transition">
+                        <i class="fa-solid fa-landmark-dome text-lg text-amber-800 mb-1"></i>
+                        <span class="text-xs font-bold font-traditional">사당</span>
+                        <span id="count-sadang" class="text-[10px] mt-0.5 text-stone-500 font-mono">0</span>
+                    </button>
+
+                    <button type="button" onclick="enterThemeFromCover('향교')" id="theme-btn-hyanggyo" class="theme-menu-btn flex flex-col items-center justify-center p-3.5 rounded-2xl bg-white/90 hover:bg-white text-stone-800 border border-stone-200 hover:border-amber-600 shadow-sm transition">
+                        <i class="fa-solid fa-school text-lg text-amber-800 mb-1"></i>
+                        <span class="text-xs font-bold font-traditional">향교</span>
+                        <span id="count-hyanggyo" class="text-[10px] mt-0.5 text-stone-500 font-mono">0</span>
+                    </button>
+
+                    <button type="button" onclick="enterThemeFromCover('사찰')" id="theme-btn-temple" class="theme-menu-btn flex flex-col items-center justify-center p-3.5 rounded-2xl bg-white/90 hover:bg-white text-stone-800 border border-stone-200 hover:border-amber-600 shadow-sm transition">
+                        <i class="fa-solid fa-gopuram text-lg text-amber-800 mb-1"></i>
+                        <span class="text-xs font-bold font-traditional">사찰</span>
+                        <span id="count-temple" class="text-[10px] mt-0.5 text-stone-500 font-mono">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- [표지면 하단 섹션] 서첩 이용 안내 · 기관 정보 푸터 -->
+            <div class="pt-4 border-t border-amber-900/15 space-y-4">
+                <!-- 1. 서첩 이용 안내 가이드 카드 (한지 크림 · 단청 주홍/고목재 포인트) -->
+                <div class="rounded-2xl bg-[#fcf9f2]/95 border border-amber-900/20 p-5 sm:p-6 shadow-sm space-y-4">
+                    <div class="border-l-4 border-[#7c1d18] pl-3 space-y-0.5">
+                        <h4 class="text-sm sm:text-base font-bold font-traditional text-stone-900">서첩 이용 안내</h4>
+                        <p class="text-xs text-stone-600">체계적인 전통건축 주련(柱聯) 조사 및 인문 해설 기록을 위한 가이드라인입니다.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="rounded-xl bg-[#f5efe4]/80 border border-amber-900/15 p-4 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-[#4a321f] text-[#f7efe2] text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
+                                <h5 class="text-xs sm:text-sm font-bold font-traditional text-[#4a321f]">현장 도착 및 건축물 정보 확인</h5>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-stone-700 leading-relaxed">
+                                해당 문화유산 현장에 도착하면 테마별 폴더에서 건축물의 소재지와 지정 등급, 편액·전경 사진을 확인한 뒤 기록을 시작하십시오.
+                            </p>
+                        </div>
+
+                        <div class="rounded-xl bg-[#f5efe4]/80 border border-amber-900/15 p-4 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-[#7c1d18] text-[#f7efe2] text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
+                                <h5 class="text-xs sm:text-sm font-bold font-traditional text-[#7c1d18]">주련 판각 촬영 및 주해 자료 정리</h5>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-stone-700 leading-relaxed">
+                                우측 기둥부터 좌측 기둥 순으로 주련 사진과 세로 음독, 주해 풀이를 꼼꼼히 입력하고 3페이지 A4 서첩 PDF로 보존하십시오.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 경로 내비게이션(Breadcrumb) -->
+        <div id="archive-breadcrumb-bar" class="hidden flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-2.5 no-print">
+            <div class="flex items-center space-x-2 text-xs font-semibold text-stone-500">
+                <button type="button" onclick="goHomeCover()" class="hover:text-amber-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-house text-amber-700"></i>
+                    <span>홈 표지</span>
+                </button>
+                <span class="text-stone-300">/</span>
+                <button type="button" onclick="selectTheme(activeThemeFilter)" class="hover:text-amber-700 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-folder-open text-amber-700"></i>
+                    <span id="breadcrumb-folder-name">전통건축 전체 목록</span>
+                </button>
+                <span id="breadcrumb-separator" class="hidden text-stone-300">/</span>
+                <span id="breadcrumb-asset-name" class="hidden text-stone-900 dark:text-white font-traditional font-bold">유산 상세</span>
+            </div>
+            <span class="text-xs text-amber-900 dark:text-amber-300 font-bold bg-amber-100/70 dark:bg-amber-950/50 px-2.5 py-1 rounded-lg border border-amber-200/70 dark:border-amber-800/50" id="filtered-total-badge">목록: 0개 유산</span>
+        </div>
+
+        <!-- [계층 1] 유산 폴더 목록 -->
+        <div id="folder-assets-list-zone" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <!-- 동적 작은 폴더 렌더링 -->
+        </div>
+
+        <!-- [계층 2] 개별 유산 3페이지 세로 서첩 상세 뷰 -->
+        <div id="individual-asset-dashboard-zone" class="hidden space-y-6">
+            <!-- 1·2·3페이지 통합 대시보드 렌더링 -->
+        </div>
+    </main>
+
+    <!-- 신규 유산 등록 모달 (1·2·3페이지 탭 전환 및 통합 입력) -->
+    <div id="add-asset-modal" class="hidden fixed inset-0 bg-stone-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50 no-print">
+        <div class="bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 w-full max-w-4xl rounded-2xl shadow-2xl flex flex-col max-h-[94vh] overflow-hidden">
+            <!-- 모달 상단 헤더 & 1·2·3페이지 탭 -->
+            <div class="p-4 sm:px-6 border-b border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900/70 space-y-3 shrink-0">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h3 class="font-bold text-base font-traditional flex items-center gap-2 text-stone-900 dark:text-white">
+                            <i class="fa-solid fa-scroll text-amber-700"></i>
+                            <span>신규 주련 유산 등록 (3페이지 세로 서첩 양식)</span>
+                        </h3>
+                        <span id="modal-pinned-building-badge" class="px-2.5 py-0.5 rounded-lg bg-amber-100/90 text-amber-900 border border-amber-300 font-traditional font-bold text-xs">
+                            건축물 명칭: 미입력
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="exportDraftToPDF()" class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-pdf text-amber-700"></i>
+                            <span>PDF 저장</span>
+                        </button>
+                        <button type="button" data-modal-save-btn onclick="triggerModalQuickSave()" disabled class="px-3.5 py-1.5 rounded-xl bg-stone-300 text-stone-500 cursor-not-allowed font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-check"></i>
+                            <span>저장하기</span>
+                        </button>
+                        <button type="button" onclick="closeAddAssetModal()" class="text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 p-1">
+                            <i class="fa-solid fa-xmark text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 1·2·3페이지 구성 전환 버튼 -->
+                <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+                    <button type="button" onclick="switchModalPage(1)" id="modal-tab-1" class="py-2 px-3 rounded-xl bg-amber-700 text-white shadow-sm transition text-center">
+                        1페이지 (1·2번)
+                    </button>
+                    <button type="button" onclick="switchModalPage(2)" id="modal-tab-2" class="py-2 px-3 rounded-xl bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:border-amber-600 transition text-center">
+                        2페이지 (3·4번)
+                    </button>
+                    <button type="button" onclick="switchModalPage(3)" id="modal-tab-3" class="py-2 px-3 rounded-xl bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:border-amber-600 transition text-center">
+                        3페이지 (5·6번)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 모달 스크롤 본문 -->
+            <form id="new-asset-form" onsubmit="handleFormSubmission(event)" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 text-xs custom-scrollbar">
+
+                <!-- ==================== [제 1 페이지: 1번 + 2번] ==================== -->
+                <div id="modal-page-1" class="space-y-6">
+                    <!-- 1. 문화유산 기본정보 입력 -->
+                    <section class="space-y-3 bg-stone-50 dark:bg-stone-900/60 p-4 rounded-2xl border border-stone-200 dark:border-stone-800">
+                        <div class="flex items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
+                            <h4 class="font-bold text-sm font-traditional text-stone-900 dark:text-white flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-amber-700 text-white text-xs font-sans">1</span>
+                                <span>문화유산 기본정보 입력</span>
+                            </h4>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block mb-1 font-bold text-stone-600 dark:text-stone-400">건축유형 (폴더 선택) *</label>
+                                <select id="ins-theme" class="w-full p-2.5 border border-stone-300 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-950 outline-none focus:border-amber-700" required>
+                                    <option value="전통가옥">전통가옥 (반가/고택)</option>
+                                    <option value="정자">정자 (亭子 / 누정)</option>
+                                    <option value="서원">서원 (書院 / 사학)</option>
+                                    <option value="사당">사당 (祠堂 / 불천위)</option>
+                                    <option value="향교">향교 (鄕校 / 관학)</option>
+                                    <option value="사찰">사찰 (寺刹 / 산사)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block mb-1 font-bold text-stone-600 dark:text-stone-400">문화유산 *</label>
+                                <input type="text" id="ins-building" oninput="syncModalPinnedBuildingName()" placeholder="예: 광양 봉강 거연정(居然亭)" class="w-full p-2.5 border border-stone-300 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-950 font-traditional font-bold outline-none focus:border-amber-700" required>
+                            </div>
+                            <div>
+                                <label class="flex justify-between w-12 mb-1 font-bold text-stone-600 dark:text-stone-400"><span>종</span><span>별</span></label>
+                                <input type="text" id="ins-asset-type" placeholder="예: 향토문화유산 제14호 / 국가민속문화유산" class="w-full p-2.5 border border-stone-300 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-950 outline-none focus:border-amber-700">
+                            </div>
+                            <div>
+                                <label class="block mb-1 font-bold text-stone-600 dark:text-stone-400">대상건물</label>
+                                <input type="text" id="ins-hall" placeholder="예: 정면 누정 기둥 / 사랑채 대청" class="w-full p-2.5 border border-stone-300 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-950 outline-none focus:border-amber-700">
+                            </div>
+                            <div>
+                                <label class="block mb-1 font-bold text-stone-600 dark:text-stone-400">건립시기</label>
+                                <input type="text" id="ins-build-period" placeholder="예: 조선시대 (고종 35년, 1898년)" class="w-full p-2.5 border border-stone-300 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-950 outline-none focus:border-amber-700">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="flex justify-between w-12 mb-1 font-bold text-stone-600 dark:text-stone-400"><span>소</span><span>재</span><span>지</span></label>
+                                <input type="text" id="ins-location" placeholder="예: 전라남도 광양시 봉강면 비봉길 56-25" class="w-full p-2.5 border border-stone-300 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-950 outline-none focus:border-amber-700">
+                            </div>
+                        </div>
+
+                        <!-- 건축 세부 제원 표 (평면 · 지붕 · 구조) -->
+                        <div class="pt-1 overflow-x-auto">
+                            <table class="w-full min-w-[560px] border-collapse border border-stone-400 dark:border-stone-600 text-center text-xs">
+                                <thead>
+                                    <tr class="bg-stone-200/80 dark:bg-stone-800 text-stone-800 dark:text-stone-200 font-bold">
+                                        <th colspan="2" class="border border-stone-400 dark:border-stone-600 py-1.5 tracking-[0.25em]">평 면</th>
+                                        <th colspan="3" class="border border-stone-400 dark:border-stone-600 py-1.5 tracking-[0.25em]">지 붕</th>
+                                        <th colspan="2" class="border border-stone-400 dark:border-stone-600 py-1.5 tracking-[0.25em]">구 조</th>
+                                    </tr>
+                                    <tr class="bg-stone-100 dark:bg-stone-900 text-stone-700 dark:text-stone-300 font-semibold">
+                                        <th class="border border-stone-400 dark:border-stone-600 py-1 w-[14%]">형태</th>
+                                        <th class="border border-stone-400 dark:border-stone-600 py-1 w-[15%]">규모</th>
+                                        <th class="border border-stone-400 dark:border-stone-600 py-1 w-[14%]">형태</th>
+                                        <th class="border border-stone-400 dark:border-stone-600 py-1 w-[14%]">처마</th>
+                                        <th class="border border-stone-400 dark:border-stone-600 py-1 w-[14%]">마감</th>
+                                        <th class="border border-stone-400 dark:border-stone-600 py-1 w-[14%]">공포</th>
+                                        <th class="border border-stone-400 dark:border-stone-600 py-1 w-[15%]">가구</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="bg-white dark:bg-stone-950">
+                                        <td class="border border-stone-400 dark:border-stone-600 p-1">
+                                            <input type="text" id="ins-plan-shape" placeholder="예: 一자형" class="w-full px-1.5 py-1.5 text-center bg-transparent outline-none focus:bg-amber-50/60 dark:focus:bg-stone-900">
+                                        </td>
+                                        <td class="border border-stone-400 dark:border-stone-600 p-1">
+                                            <input type="text" id="ins-plan-scale" placeholder="예: 정면 3칸" class="w-full px-1.5 py-1.5 text-center bg-transparent outline-none focus:bg-amber-50/60 dark:focus:bg-stone-900">
+                                        </td>
+                                        <td class="border border-stone-400 dark:border-stone-600 p-1">
+                                            <input type="text" id="ins-roof-shape" placeholder="예: 팔작지붕" class="w-full px-1.5 py-1.5 text-center bg-transparent outline-none focus:bg-amber-50/60 dark:focus:bg-stone-900">
+                                        </td>
+                                        <td class="border border-stone-400 dark:border-stone-600 p-1">
+                                            <input type="text" id="ins-roof-eaves" placeholder="예: 겹처마" class="w-full px-1.5 py-1.5 text-center bg-transparent outline-none focus:bg-amber-50/60 dark:focus:bg-stone-900">
+                                        </td>
+                                        <td class="border border-stone-400 dark:border-stone-600 p-1">
+                                            <input type="text" id="ins-roof-finish" placeholder="예: 한식기와" class="w-full px-1.5 py-1.5 text-center bg-transparent outline-none focus:bg-amber-50/60 dark:focus:bg-stone-900">
+                                        </td>
+                                        <td class="border border-stone-400 dark:border-stone-600 p-1">
+                                            <input type="text" id="ins-struct-bracket" placeholder="예: 익공계" class="w-full px-1.5 py-1.5 text-center bg-transparent outline-none focus:bg-amber-50/60 dark:focus:bg-stone-900">
+                                        </td>
+                                        <td class="border border-stone-400 dark:border-stone-600 p-1">
+                                            <input type="text" id="ins-struct-frame" placeholder="예: 5량가" class="w-full px-1.5 py-1.5 text-center bg-transparent outline-none focus:bg-amber-50/60 dark:focus:bg-stone-900">
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- 2. 건조물 사진 -->
+                    <section class="space-y-3 bg-stone-50 dark:bg-stone-900/60 p-4 rounded-2xl border border-stone-200 dark:border-stone-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
+                            <div>
+                                <h4 class="font-bold text-sm font-traditional text-stone-900 dark:text-white flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-amber-700 text-white text-xs font-sans">2</span>
+                                    <span>건조물 사진</span>
+                                </h4>
+                                <p class="text-[11px] text-stone-500 mt-0.5">건축물 전경 및 주변 경관 사진 액자 (최대 6개)</p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="addModalGalleryFrame()" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold text-[11px] shadow-sm transition">
+                                    <i class="fa-solid fa-plus mr-1"></i>액자 추가
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="gallery-frames-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 justify-center max-w-3xl mx-auto pt-1">
+                            <!-- 자바스크립트로 액자 렌더링 -->
+                        </div>
+                    </section>
+
+                    <div class="flex justify-end">
+                        <button type="button" onclick="switchModalPage(2)" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold flex items-center gap-1.5 transition">
+                            <span>다음: 2페이지 (3·4번) 이동</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== [제 2 페이지: 3번 + 4번] ==================== -->
+                <div id="modal-page-2" class="hidden space-y-6">
+                    <!-- 3. 주련 (1열 5개 · 최대 2열 10개) -->
+                    <section class="space-y-3 bg-stone-50 dark:bg-stone-900/60 p-4 rounded-2xl border border-stone-200 dark:border-stone-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
+                            <div>
+                                <h4 class="font-bold text-sm font-traditional text-stone-900 dark:text-white flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-amber-700 text-white text-xs font-sans">3</span>
+                                    <span>주련 (1열 5개 · 최대 2열 10개)</span>
+                                </h4>
+                                <p class="text-[11px] text-stone-500 mt-0.5">전통 배향에 따라 우측에서 좌측으로 (1), (2), (3)... 순으로 정렬되며, 사진 왼쪽에 세로 음독이 표시됩니다.</p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="addNewPillarRow()" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold text-[11px] shadow-sm transition">
+                                    <i class="fa-solid fa-plus mr-1"></i>주련 기둥 추가 (최대 10개)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 1열 최대 5개, 2열까지 총 최대 10개 (우→좌 배향, 항상 중앙 정렬) -->
+                        <div id="dynamic-pillars-container" dir="rtl" class="flex flex-wrap justify-center gap-4 pt-1">
+                            <!-- 자바스크립트로 기본 2개 ~ 최대 10개 생성 -->
+                        </div>
+                    </section>
+
+                    <!-- 4. 주련 풀이 (기본 2개 ~ 최대 10개 추가 가능) -->
+                    <section class="space-y-3 bg-stone-50 dark:bg-stone-900/60 p-4 rounded-2xl border border-stone-200 dark:border-stone-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
+                            <div>
+                                <h4 class="font-bold text-sm font-traditional text-stone-900 dark:text-white flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-amber-700 text-white text-xs font-sans">4</span>
+                                    <span>주련 풀이</span>
+                                </h4>
+                                <p class="text-[11px] text-stone-500 mt-0.5">기본 2개에서 최대 10개까지 대구(對句) 및 기둥별 상세 주해를 추가할 수 있습니다.</p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="addNewCoupletRow()" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold text-[11px] shadow-sm transition">
+                                    <i class="fa-solid fa-plus mr-1"></i>주해 항목 추가 (최대 10개)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="dynamic-couplets-container" class="space-y-3">
+                            <!-- 자바스크립트로 기본 2개 ~ 최대 10개 생성 -->
+                        </div>
+                    </section>
+
+                    <div class="flex justify-between">
+                        <button type="button" onclick="switchModalPage(1)" class="px-4 py-2 rounded-xl border border-stone-300 dark:border-stone-700 font-bold flex items-center gap-1.5 hover:bg-stone-100 dark:hover:bg-stone-900 transition">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            <span>이전: 1페이지 (1·2번)</span>
+                        </button>
+                        <button type="button" onclick="switchModalPage(3)" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold flex items-center gap-1.5 transition">
+                            <span>다음: 3페이지 (5·6번) 이동</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== [제 3 페이지: 5번 + 6번] ==================== -->
+                <div id="modal-page-3" class="hidden space-y-6">
+                    <!-- 5. 주련 주해 -->
+                    <section class="space-y-3 bg-stone-50 dark:bg-stone-900/60 p-4 rounded-2xl border border-stone-200 dark:border-stone-800">
+                        <div class="flex items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
+                            <h4 class="font-bold text-sm font-traditional text-stone-900 dark:text-white flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-amber-700 text-white text-xs font-sans">5</span>
+                                <span>주련 주해</span>
+                            </h4>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block mb-1 font-bold text-stone-600 dark:text-stone-400">찬자 / 글씨(서체) 정보</label>
+                                <input type="text" id="ins-author" placeholder="예: 원작 주희(朱熹) 시구 / 행서체 판각" class="w-full p-2.5 border border-stone-300 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-950 outline-none focus:border-amber-700">
+                            </div>
+                            <div>
+                                <label class="block mb-1 font-bold text-stone-600 dark:text-stone-400">출전 / 문헌 근거</label>
+                                <input type="text" id="ins-source" placeholder="예: 《주자대전(朱子大全)》 권1" class="w-full p-2.5 border border-stone-300 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-950 outline-none focus:border-amber-700">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block mb-1 font-bold text-stone-600 dark:text-stone-400">주해</label>
+                            <textarea id="ins-opinion" rows="10" placeholder="주련 시구의 어구 풀이와 전고(典故), 핵심 주해 내용을 입력하세요." class="w-full p-6 min-h-[260px] border border-stone-300 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-950 font-traditional leading-relaxed outline-none focus:border-amber-700"></textarea>
+                        </div>
+                    </section>
+
+                    <!-- 6. 종합 인문·건축 미학 해설 (참고 사진 추가 업로드 가능) -->
+                    <section class="space-y-3 bg-stone-50 dark:bg-stone-900/60 p-4 rounded-2xl border border-stone-200 dark:border-stone-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
+                            <h4 class="font-bold text-sm font-traditional text-stone-900 dark:text-white flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-amber-700 text-white text-xs font-sans">6</span>
+                                <span>종합 인문·건축 미학 해설</span>
+                            </h4>
+                            <div class="flex items-center gap-1.5">
+                                <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[11px] transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-images text-amber-700"></i>
+                                    <span>참고 사진 추가 업로드</span>
+                                    <input type="file" accept="image/*" multiple class="hidden" onchange="handleExtraImagesUpload(event)">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block mb-1 font-bold text-stone-600 dark:text-stone-400">종합 인문·건축 미학 해설</label>
+                            <textarea id="ins-etc-notes" rows="12" placeholder="주련 시구가 담고 있는 선비의 사상과 건축 공간과의 조화, 서예적·미학적 가치 등을 종합적으로 서술하세요." class="w-full p-8 min-h-[340px] border border-stone-300 dark:border-stone-700 rounded-xl bg-white dark:bg-stone-950 font-traditional leading-relaxed outline-none focus:border-amber-700"></textarea>
+                        </div>
+
+                        <div id="extra-images-preview-grid" class="flex flex-wrap justify-center items-start gap-3 pt-1"></div>
+                    </section>
+                </div>
+
+                <!-- 모달 하단 통합 저장 · PDF 저장 액션 바 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-stone-200 dark:border-stone-800">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="exportDraftToPDF()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-pdf text-amber-700"></i>
+                            <span>PDF 저장</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeAddAssetModal()" class="px-4 py-2 rounded-xl border border-stone-300 dark:border-stone-700 font-semibold hover:bg-stone-50 dark:hover:bg-stone-900 transition">
+                            취소
+                        </button>
+                        <button type="submit" id="modal-submit-main-btn" disabled class="px-5 py-2 rounded-xl bg-stone-300 text-stone-500 cursor-not-allowed font-bold shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-check"></i>
+                            <span>저장 및 도감 등록</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 설정 및 신입회원 간편 등록·관리 모달 -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-stone-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50 no-print">
+        <div class="bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 w-full max-w-2xl rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+            <div class="p-4 sm:px-6 border-b border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-[#4a321f] text-[#e6c37a] flex items-center justify-center">
+                        <i class="fa-solid fa-gear text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm sm:text-base font-traditional text-stone-900 dark:text-white">서첩 설정 · 회원 및 버전 관리</h3>
+                        <p class="text-[11px] text-stone-500">신입회원 등록·승인 관리 및 디지털 서첩 버전 백업·복원</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSettingsModal()" class="text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- 설정 탭 전환 바 -->
+            <div class="px-4 sm:px-6 pt-3 bg-stone-50/70 dark:bg-stone-900/50 border-b border-stone-200 dark:border-stone-800 flex items-center gap-2 text-xs font-bold">
+                <button type="button" id="settings-tab-members" onclick="switchSettingsTab('members')" class="px-3.5 py-2 rounded-t-xl bg-white dark:bg-stone-950 text-[#4a321f] dark:text-amber-300 border border-b-0 border-stone-200 dark:border-stone-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-users-gear text-[#7c1d18]"></i>
+                    <span>신입회원 관리</span>
+                </button>
+                <button type="button" id="settings-tab-versions" onclick="switchSettingsTab('versions')" class="px-3.5 py-2 rounded-t-xl text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 flex items-center gap-1.5">
+                    <i class="fa-solid fa-code-branch text-amber-700"></i>
+                    <span>버전 관리</span>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs custom-scrollbar">
+                <!-- [탭 1] 신입회원 관리 -->
+                <div id="settings-panel-members" class="space-y-5">
+                    <!-- 1. 신입회원 간편 등록 (1줄 입력) -->
+                    <section class="p-4 rounded-2xl bg-[#fcf9f2] dark:bg-stone-900/70 border border-amber-900/20 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-sm font-traditional text-[#4a321f] dark:text-amber-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-user-plus text-[#7c1d18]"></i>
+                                <span>신입회원 간편 등록</span>
+                            </h4>
+                            <span class="text-[10px] text-stone-500">신규 등록 시 '승인대기' 상태로 접수됩니다</span>
+                        </div>
+
+                        <form onsubmit="handleQuickMemberRegister(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" id="member-reg-name" placeholder="성명 *" required class="sm:col-span-4 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 font-bold outline-none focus:border-amber-700">
+                            <input type="text" id="member-reg-id" placeholder="아이디 또는 연락처 *" required class="sm:col-span-4 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 outline-none focus:border-amber-700">
+                            <select id="member-reg-role" class="sm:col-span-2 px-2 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 font-semibold outline-none focus:border-amber-700">
+                                <option value="현장조사원">조사원</option>
+                                <option value="학예연구사">연구사</option>
+                                <option value="센터관리자">관리자</option>
+                            </select>
+                            <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-xl bg-[#7c1d18] hover:bg-[#641612] text-white font-bold shadow-sm transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>등록</span>
+                            </button>
+                        </form>
+                    </section>
+
+                    <!-- 2. 신입회원 승인 및 목록 관리 -->
+                    <section class="space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <h4 class="font-bold text-sm font-traditional text-stone-900 dark:text-white flex items-center gap-1.5">
+                                    <i class="fa-solid fa-users text-amber-800"></i>
+                                    <span>신입회원 · 가입자 관리</span>
+                                </h4>
+                                <span id="member-total-count-badge" class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 font-bold text-[11px]">총 0명</span>
+                                <span id="member-pending-count-badge" class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800 font-bold text-[11px]">대기 0명</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="approveAllPendingMembers()" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[11px] transition flex items-center gap-1">
+                                    <i class="fa-solid fa-check-double"></i>
+                                    <span>대기 회원 일괄승인</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass text-stone-400 text-[11px] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="member-search-input" oninput="renderMembersList()" placeholder="회원 성명, 아이디, 역할 검색..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 text-xs outline-none focus:border-amber-700">
+                        </div>
+
+                        <div id="settings-members-list" class="space-y-2">
+                            <!-- 동적 회원 목록 렌더링 -->
+                        </div>
+                    </section>
+                </div>
+
+                <!-- [탭 2] 서첩 버전 관리 -->
+                <div id="settings-panel-versions" class="hidden space-y-5">
+                    <!-- 현재 시스템 버전 안내 & 새 버전 스냅샷 생성 -->
+                    <section class="p-4 rounded-2xl bg-[#fcf9f2] dark:bg-stone-900/70 border border-amber-900/20 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="font-bold text-sm font-traditional text-[#4a321f] dark:text-amber-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-box-archive text-[#7c1d18]"></i>
+                                    <span>현재 서첩 버전 및 백업 생성</span>
+                                </h4>
+                                <p class="text-[11px] text-stone-500 mt-0.5">현재 등록된 전체 문화유산 서첩 데이터를 버전별로 기록·복원합니다.</p>
+                            </div>
+                            <span id="current-app-version-badge" class="px-3 py-1 rounded-full bg-[#4a321f] text-[#e6c37a] font-mono font-bold text-[11px]">v1.0.0</span>
+                        </div>
+
+                        <form onsubmit="handleCreateVersionSnapshot(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <input type="text" id="version-tag-input" placeholder="버전 번호 (예: v1.1.0)" required class="sm:col-span-3 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 font-mono font-bold outline-none focus:border-amber-700">
+                            <input type="text" id="version-note-input" placeholder="변경 내역 메모 (예: 사찰 폴더 추가 및 주련 판각 보완) *" required class="sm:col-span-7 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 outline-none focus:border-amber-700">
+                            <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-xl bg-[#7c1d18] hover:bg-[#641612] text-white font-bold shadow-sm transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>저장</span>
+                            </button>
+                        </form>
+                    </section>
+
+                    <!-- 저장된 버전 이력 목록 -->
+                    <section class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-bold text-sm font-traditional text-stone-900 dark:text-white flex items-center gap-1.5">
+                                <i class="fa-solid fa-clock-rotate-left text-amber-800"></i>
+                                <span>버전 히스토리 (복원 · 관리)</span>
+                            </h4>
+                            <span id="version-total-count-badge" class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 font-bold text-[11px]">총 0개 버전</span>
+                        </div>
+
+                        <div id="settings-versions-list" class="space-y-2">
+                            <!-- 동적 버전 목록 렌더링 -->
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900/60 flex justify-end gap-2 text-xs">
+                <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl bg-[#4a321f] hover:bg-[#3a2617] text-white font-bold transition">
+                    닫기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY_ASSETS = 'juryeon_archive_assets_v4';
+        const STORAGE_KEY_DRAFT = 'juryeon_archive_draft_v4';
+        const STORAGE_KEY_COVER_PILLARS = 'juryeon_archive_cover_pillars_v1';
+        const STORAGE_KEY_MEMBERS = 'juryeon_archive_members_v1';
+        const STORAGE_KEY_VERSIONS = 'juryeon_archive_versions_v1';
+
+        let registeredMembers = [];
+        let archiveVersions = [];
+        let currentAppVersion = 'v1.0.0';
+
+        const defaultMembersList = [
+            { id: 'mem_01', name: '김도현', loginId: 'dhkim@heritage.kr', role: '센터관리자', active: true, joinedAt: '2026-10-12' },
+            { id: 'mem_02', name: '박서연', loginId: 'sypark@heritage.kr', role: '학예연구사', active: true, joinedAt: '2026-11-03' },
+            { id: 'mem_03', name: '이준호', loginId: 'jhlee@heritage.kr', role: '현장조사원', active: false, joinedAt: '2026-11-16' }
+        ];
+
+        const DEFAULT_FRAME_LABELS = [
+            '1. 건축물 전경 사진',
+            '2. 편액 · 현판 사진',
+            '3. 주변 환경 · 배치 사진'
+        ];
+
+        let juryeonMasterDataset = [];
+        let activeThemeFilter = '전체';
+        let activeSelectedAssetId = null;
+        let activeDetailPageFilter = 'all';
+        let editingAssetId = null;
+        let modalGalleryFrames = [];
+        let clientBase64PillarRowArray = {};
+        let currentPillarCount = 0;
+        let currentCoupletCount = 0;
+        let pillarSeq = 0;
+        let coupletSeq = 0;
+        let modalExtraImages = [];
+
+        /* 필터링된 유산 목록 반환 헬퍼 */
+        function getFilteredAssets() {
+            const keyword = (document.getElementById('main-search-input')?.value || '').trim().toLowerCase();
+            return juryeonMasterDataset.filter(asset => {
+                const matchTheme = activeThemeFilter === '전체' || asset.theme === activeThemeFilter;
+                if (!matchTheme) return false;
+                if (!keyword) return true;
+                const searchableText = `${asset.buildingName} ${asset.hallName} ${asset.assetType} ${asset.locationInfo} ${asset.authorInfo} ${asset.sourceInfo} ${asset.opinionText}`.toLowerCase();
+                const matchLines = asset.lines && asset.lines.some(l => `${l.hanja} ${l.read}`.toLowerCase().includes(keyword));
+                const matchCouplets = asset.couplets && asset.couplets.some(c => `${c.hanja} ${c.read} ${c.mean}`.toLowerCase().includes(keyword));
+                return searchableText.includes(keyword) || matchLines || matchCouplets;
+            });
+        }
+
+        /* 기본 샘플 데이터 (종교적 요소 및 외부 인물 이미지 완전 배제) */
+        const defaultJuryeonDataset = [
+            {
+                id: 'asset_geoyeonjeong',
+                theme: '정자',
+                buildingName: '광양 봉강 거연정(居然亭)',
+                hallName: '정면 누정 기둥',
+                assetType: '향토문화유산 제14호',
+                buildPeriod: '조선시대 (고종 35년, 1898년)',
+                locationInfo: '전라남도 광양시 봉강면 비봉길 56-25',
+                archSpec: {
+                    planShape: '一자형',
+                    planScale: '정면 3칸·측면 2칸',
+                    roofShape: '팔작지붕',
+                    roofEaves: '겹처마',
+                    roofFinish: '한식기와',
+                    structBracket: '이익공',
+                    structFrame: '5량가'
+                },
+                galleryFrames: [
+                    { label: '1. 거연정 정면 전경', img: null },
+                    { label: '2. 거연정(居然亭) 편액', img: null },
+                    { label: '3. 계곡과 주변 수목 경관', img: null }
+                ],
+                lines: [
+                    { pillarNum: '1', hanja: '古柏晩松追遠碧', read: '고백만송추원벽', pillarImg: null, topPad: 12, bottomPad: 12 },
+                    { pillarNum: '2', hanja: '春花秋葉感時紅', read: '춘화추엽감시홍', pillarImg: null, topPad: 12, bottomPad: 12 }
+                ],
+                couplets: [
+                    {
+                        title: '제1대구 (1·2번 기둥)',
+                        hanja: '古柏晩松追遠碧 春花秋葉感時紅',
+                        read: '고백만송추원벽 춘화추엽감시홍',
+                        mean: '오래된 잣나무와 늦가을 소나무는 아득한 옛 절개를 쫓아 푸르고, 봄꽃과 가을 단풍은 계절의 변화를 느껴 붉게 물든다.'
+                    }
+                ],
+                authorInfo: '문중 유림 찬술 · 행서체 목판 양각',
+                sourceInfo: '《광양읍지(光陽邑誌)》 누정조',
+                opinionText: '자연의 사계절 변화 속에서 변치 않는 선비의 절개(古柏晩松)와 시운(時運)을 성찰하는 유가적 자연관을 대구법으로 정교하게 읊은 주련이다.',
+                etcNotes: '계류 옆 암반 위에 세워진 누정의 개방적 공간 구성과 어우러져, 기둥의 주련을 읽으며 자연과 인문이 하나 되는 누정 건축의 미학을 보여준다.',
+                extraImages: []
+            },
+            {
+                id: 'asset_ssanggye_house',
+                theme: '전통가옥',
+                buildingName: '구례 운조루(雲鳥樓) 고택',
+                hallName: '사랑채 대청 기둥',
+                assetType: '국가민속문화유산 제8호',
+                buildPeriod: '조선시대 (영조 52년, 1776년)',
+                locationInfo: '전라남도 구례군 토지면 운조루길 59',
+                archSpec: {
+                    planShape: 'ㄱ자형',
+                    planScale: '정면 5칸·측면 2칸',
+                    roofShape: '팔작지붕',
+                    roofEaves: '홑처마',
+                    roofFinish: '한식기와',
+                    structBracket: '민도리',
+                    structFrame: '5량가'
+                },
+                galleryFrames: [
+                    { label: '1. 운조루 사랑채 전경', img: null },
+                    { label: '2. 운조루(雲鳥樓) 현판', img: null },
+                    { label: '3. 연당과 행랑채 전경', img: null }
+                ],
+                lines: [
+                    { pillarNum: '1', hanja: '雲無心以出岫', read: '운무심이출수', pillarImg: null, topPad: 14, bottomPad: 14 },
+                    { pillarNum: '2', hanja: '鳥倦飛而知還', read: '조권비이지환', pillarImg: null, topPad: 14, bottomPad: 14 }
+                ],
+                couplets: [
+                    {
+                        title: '제1대구 (도연명 귀거래사 집구)',
+                        hanja: '雲無心以出岫 鳥倦飛而知還',
+                        read: '운무심이출수 조권비이지환',
+                        mean: '구름은 무심히 산골짜기에서 피어오르고, 새는 날기에 지쳐 둥지로 돌아올 줄 안다.'
+                    }
+                ],
+                authorInfo: '도연명(陶淵明) 〈귀거래사〉 원구 · 해서체 음각',
+                sourceInfo: '《도정절집(陶靖節集)》 〈귀거래사(歸去來辭)〉',
+                opinionText: '당호인 운조루(雲鳥樓)의 유래가 된 구절로, 벼슬길에서 물러나 자연에 귀의하는 안빈낙도의 삶을 상징한다.',
+                etcNotes: '사랑채 앞 연못과 누마루의 비례가 뛰어나며, 타인능해(他人能解) 뒤주와 함께 나눔과 절제의 조선 양반가 정신을 전한다.',
+                extraImages: []
+            },
+            {
+                id: 'asset_oksan_seowon',
+                theme: '서원',
+                buildingName: '순천 옥천서원(玉川書院)',
+                hallName: '강당 명륜당 기둥',
+                assetType: '전라남도 문화유산자료 제4호',
+                buildPeriod: '조선시대 (명종 19년, 1564년)',
+                locationInfo: '전라남도 순천시 옥천길 19',
+                archSpec: {
+                    planShape: '一자형',
+                    planScale: '정면 4칸·측면 2칸',
+                    roofShape: '맞배지붕',
+                    roofEaves: '홑처마',
+                    roofFinish: '한식기와',
+                    structBracket: '초익공',
+                    structFrame: '5량가'
+                },
+                galleryFrames: [
+                    { label: '1. 옥천서원 강당 전경', img: null },
+                    { label: '2. 옥천서원(玉川書院) 편액', img: null },
+                    { label: '3. 서원 내삼문과 배롱나무', img: null }
+                ],
+                lines: [
+                    { pillarNum: '1', hanja: '讀書窮理明心性', read: '독서궁리명심성', pillarImg: null, topPad: 14, bottomPad: 14 },
+                    { pillarNum: '2', hanja: '居敬行簡立紀綱', read: '거경행간입기강', pillarImg: null, topPad: 14, bottomPad: 14 }
+                ],
+                couplets: [
+                    {
+                        title: '강당 주련 대구',
+                        hanja: '讀書窮理明心性 居敬行簡立紀綱',
+                        read: '독서궁리명심성 거경행간입기강',
+                        mean: '책을 읽고 이치를 궁구하여 심성을 밝히고, 경건함에 머물며 간결함을 행하여 기강을 세운다.'
+                    }
+                ],
+                authorInfo: '서원 유림 합찬 · 단정한 해서 판각',
+                sourceInfo: '《옥천서원지(玉川書院誌)》',
+                opinionText: '성리학의 핵심 수양론인 거경궁리(居敬窮理)를 강당 기둥에 새겨 유생들이 매일 출입하며 학문의 본령을 되새기도록 하였다.',
+                etcNotes: '옥천 변의 수려한 입지와 전학후묘(前學後廟)의 절제된 배치가 돋보이는 호남의 대표적 사학 공간이다.',
+                extraImages: []
+            },
+            {
+                id: 'asset_chungmu_sadang',
+                theme: '사당',
+                buildingName: '여수 충민사(忠愍祠)',
+                hallName: '사당 정면 기둥',
+                assetType: '사적 제381호',
+                buildPeriod: '조선시대 (선조 34년, 1601년)',
+                locationInfo: '전라남도 여수시 충민사길 79',
+                archSpec: {
+                    planShape: '一자형',
+                    planScale: '정면 3칸·측면 3칸',
+                    roofShape: '맞배지붕',
+                    roofEaves: '겹처마',
+                    roofFinish: '한식기와',
+                    structBracket: '초익공',
+                    structFrame: '5량가'
+                },
+                galleryFrames: [
+                    { label: '1. 충민사 사당 전경', img: null },
+                    { label: '2. 충민사(忠愍祠) 사액 현판', img: null },
+                    { label: '3. 외삼문과 참배로', img: null }
+                ],
+                lines: [
+                    { pillarNum: '1', hanja: '忠肝義膽扶宗社', read: '충간의담부종사', pillarImg: null, topPad: 14, bottomPad: 14 },
+                    { pillarNum: '2', hanja: '碧血丹心照海山', read: '벽혈단심조해산', pillarImg: null, topPad: 14, bottomPad: 14 }
+                ],
+                couplets: [
+                    {
+                        title: '사당 기둥 추모 대구',
+                        hanja: '忠肝義膽扶宗社 碧血丹心照海山',
+                        read: '충간의담부종사 벽혈단심조해산',
+                        mean: '충성스러운 간과 의로운 쓸개로 나라의 종묘사직을 붙들었고, 푸른 피와 붉은 충심은 바다와 산을 비춘다.'
+                    }
+                ],
+                authorInfo: '호남 유림 추모시 · 해서 양각',
+                sourceInfo: '《충민사지(忠愍祠誌)》',
+                opinionText: '임진왜란 당시 나라를 구한 충절의 정신을 기리기 위해 사당 기둥에 건 헌시 주련으로, 숭고한 보국안민의 역사를 전한다.',
+                etcNotes: '단정한 맞배지붕과 장엄한 축선 배치가 사당 건축의 엄숙함과 위엄을 잘 드러낸다.',
+                extraImages: []
+            },
+            {
+                id: 'asset_suncheon_hyanggyo',
+                theme: '향교',
+                buildingName: '순천향교(順天鄕校)',
+                hallName: '명륜당 정면 기둥',
+                assetType: '전라남도 유형문화유산 제127호',
+                buildPeriod: '조선시대 (태조 7년, 1398년 창건)',
+                locationInfo: '전라남도 순천시 향교길 43',
+                archSpec: {
+                    planShape: '一자형',
+                    planScale: '정면 5칸·측면 2칸',
+                    roofShape: '팔작지붕',
+                    roofEaves: '겹처마',
+                    roofFinish: '한식기와',
+                    structBracket: '이익공',
+                    structFrame: '5량가'
+                },
+                galleryFrames: [
+                    { label: '1. 순천향교 명륜당 전경', img: null },
+                    { label: '2. 명륜당(明倫堂) 현판', img: null },
+                    { label: '3. 대성전과 은행나무 경관', img: null }
+                ],
+                lines: [
+                    { pillarNum: '1', hanja: '聖道如天萬古明', read: '성도여천만고명', pillarImg: null, topPad: 14, bottomPad: 14 },
+                    { pillarNum: '2', hanja: '斯文在地千秋重', read: '사문재지천추중', pillarImg: null, topPad: 14, bottomPad: 14 }
+                ],
+                couplets: [
+                    {
+                        title: '명륜당 주련 대구',
+                        hanja: '聖道如天萬古明 斯文在地千秋重',
+                        read: '성도여천만고명 사문재지천추중',
+                        mean: '성인의 도는 하늘과 같아 만고에 밝고, 유학의 문풍은 땅에 있어 천추토록 무겁다.'
+                    }
+                ],
+                authorInfo: '순천향교 교임 찬술 · 해서체 판각',
+                sourceInfo: '《순천향교지(順天鄕校誌)》',
+                opinionText: '지방 관학의 중심인 명륜당 기둥에 유교 윤리와 인문 교육의 항구적 가치를 선언적으로 새긴 주련이다.',
+                etcNotes: '경사지를 활용한 전당후묘 배치와 강학 공간의 개방감이 조선시대 향교 건축의 전형을 보여준다.',
+                extraImages: []
+            }
+        ];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAssetsFromStorage();
+            loadMembersFromStorage();
+            loadVersionsFromStorage();
+            restoreCoverPillarImages();
+            calculateThemeCounts();
+            updateThemeQuickActionBanner();
+            goHomeCover();
+        });
+
+        /* 설정 모달 및 신입회원 · 버전 관리 기능 */
+        function switchSettingsTab(tabName) {
+            const isMembers = tabName === 'members';
+            const tabMembers = document.getElementById('settings-tab-members');
+            const tabVersions = document.getElementById('settings-tab-versions');
+            const panelMembers = document.getElementById('settings-panel-members');
+            const panelVersions = document.getElementById('settings-panel-versions');
+
+            if (panelMembers) panelMembers.classList.toggle('hidden', !isMembers);
+            if (panelVersions) panelVersions.classList.toggle('hidden', isMembers);
+
+            if (tabMembers) {
+                tabMembers.className = isMembers
+                    ? 'px-3.5 py-2 rounded-t-xl bg-white dark:bg-stone-950 text-[#4a321f] dark:text-amber-300 border border-b-0 border-stone-200 dark:border-stone-800 flex items-center gap-1.5'
+                    : 'px-3.5 py-2 rounded-t-xl text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 flex items-center gap-1.5';
+            }
+            if (tabVersions) {
+                tabVersions.className = !isMembers
+                    ? 'px-3.5 py-2 rounded-t-xl bg-white dark:bg-stone-950 text-[#4a321f] dark:text-amber-300 border border-b-0 border-stone-200 dark:border-stone-800 flex items-center gap-1.5'
+                    : 'px-3.5 py-2 rounded-t-xl text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 flex items-center gap-1.5';
+            }
+            if (!isMembers) renderVersionsList();
+        }
+
+        function loadMembersFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_MEMBERS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        registeredMembers = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('회원 목록 불러오기 오류:', e);
+            }
+            registeredMembers = JSON.parse(JSON.stringify(defaultMembersList));
+        }
+
+        function saveMembersToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_MEMBERS, JSON.stringify(registeredMembers));
+            } catch (e) {
+                console.warn('회원 목록 저장 오류:', e);
+            }
+        }
+
+        function openSettingsModal() {
+            switchSettingsTab('members');
+            renderMembersList();
+            renderVersionsList();
+            const modal = document.getElementById('settings-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function handleQuickMemberRegister(event) {
+            event.preventDefault();
+            const nameEl = document.getElementById('member-reg-name');
+            const idEl = document.getElementById('member-reg-id');
+            const roleEl = document.getElementById('member-reg-role');
+
+            const name = (nameEl?.value || '').trim();
+            const loginId = (idEl?.value || '').trim();
+            const role = roleEl?.value || '현장조사원';
+
+            if (!name || !loginId) {
+                showToast('성명과 아이디를 모두 입력해주세요.', false);
+                return;
+            }
+
+            const todayStr = new Date().toISOString().slice(0, 10);
+            registeredMembers.unshift({
+                id: 'mem_' + Date.now(),
+                name,
+                loginId,
+                role,
+                active: false,
+                joinedAt: todayStr
+            });
+
+            saveMembersToStorage();
+            renderMembersList();
+            if (nameEl) nameEl.value = '';
+            if (idEl) idEl.value = '';
+            showToast(`'${name}' 신입회원이 등록(승인대기)되었습니다.`, true);
+        }
+
+        function toggleMemberActive(memberId) {
+            const target = registeredMembers.find(m => m.id === memberId);
+            if (!target) return;
+            target.active = !target.active;
+            saveMembersToStorage();
+            renderMembersList();
+            showToast(`'${target.name}' 회원 상태가 ${target.active ? '승인됨' : '승인대기'}으로 변경되었습니다.`, true);
+        }
+
+        function approveAllPendingMembers() {
+            let count = 0;
+            registeredMembers.forEach(m => {
+                if (!m.active) {
+                    m.active = true;
+                    count++;
+                }
+            });
+            if (count === 0) {
+                showToast('현재 승인 대기 중인 신입회원이 없습니다.', false);
+                return;
+            }
+            saveMembersToStorage();
+            renderMembersList();
+            showToast(`신입회원 ${count}명이 일괄 승인되었습니다.`, true);
+        }
+
+        function changeMemberRole(memberId, newRole) {
+            const target = registeredMembers.find(m => m.id === memberId);
+            if (!target) return;
+            target.role = newRole;
+            saveMembersToStorage();
+            showToast(`'${target.name}' 회원의 등급이 '${newRole}'(으)로 변경되었습니다.`, true);
+        }
+
+        function deleteMember(memberId) {
+            const idx = registeredMembers.findIndex(m => m.id === memberId);
+            if (idx === -1) return;
+            const removed = registeredMembers.splice(idx, 1)[0];
+            saveMembersToStorage();
+            renderMembersList();
+            showToast(`'${removed.name}' 회원이 목록에서 삭제되었습니다.`, true);
+        }
+
+        function renderMembersList() {
+            const listEl = document.getElementById('settings-members-list');
+            const badgeEl = document.getElementById('member-total-count-badge');
+            const pendingBadgeEl = document.getElementById('member-pending-count-badge');
+            const keyword = (document.getElementById('member-search-input')?.value || '').trim().toLowerCase();
+
+            const pendingCount = registeredMembers.filter(m => !m.active).length;
+            if (badgeEl) badgeEl.textContent = `총 ${registeredMembers.length}명`;
+            if (pendingBadgeEl) pendingBadgeEl.textContent = `대기 ${pendingCount}명`;
+            if (!listEl) return;
+
+            const filtered = registeredMembers.filter(m => {
+                if (!keyword) return true;
+                return `${m.name} ${m.loginId} ${m.role}`.toLowerCase().includes(keyword);
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="p-4 text-center text-stone-400 border border-dashed border-stone-300 rounded-xl">조건에 맞는 회원이 없습니다.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(member => `
+                <div class="p-3 rounded-xl bg-white dark:bg-stone-900 border ${member.active ? 'border-stone-200 dark:border-stone-800' : 'border-amber-400/70 bg-amber-50/30'} flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-amber-900/10 text-[#4a321f] dark:text-amber-300 font-bold flex items-center justify-center text-xs">
+                            ${escapeHtml(member.name.slice(0, 1))}
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="font-bold text-stone-900 dark:text-white">${escapeHtml(member.name)}</span>
+                                ${!member.active ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">신입대기</span>` : ''}
+                                <span class="text-[10px] text-stone-400">${escapeHtml(member.joinedAt || '')}</span>
+                            </div>
+                            <p class="text-[11px] text-stone-500 font-mono">${escapeHtml(member.loginId)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <select onchange="changeMemberRole('${member.id}', this.value)" class="px-2 py-1 rounded-lg border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-800 text-[11px] font-semibold outline-none">
+                            <option value="현장조사원" ${member.role === '현장조사원' ? 'selected' : ''}>현장조사원</option>
+                            <option value="학예연구사" ${member.role === '학예연구사' ? 'selected' : ''}>학예연구사</option>
+                            <option value="센터관리자" ${member.role === '센터관리자' ? 'selected' : ''}>센터관리자</option>
+                        </select>
+                        <button type="button" onclick="toggleMemberActive('${member.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${member.active ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100' : 'bg-amber-600 text-white hover:bg-amber-500'}">
+                            ${member.active ? '승인됨' : '승인하기'}
+                        </button>
+                        <button type="button" onclick="deleteMember('${member.id}')" title="회원 삭제" class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-red-50 text-stone-500 hover:text-red-600 flex items-center justify-center transition">
+                            <i class="fa-solid fa-trash-can text-[11px]"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* 버전 관리 기능 */
+        function loadVersionsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_VERSIONS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        archiveVersions = parsed;
+                        currentAppVersion = archiveVersions[0].version || 'v1.0.0';
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('버전 목록 불러오기 오류:', e);
+            }
+            archiveVersions = [
+                {
+                    id: 'ver_init',
+                    version: 'v1.0.0',
+                    note: '전통건축 주련 디지털 서첩 기본 도감 구축',
+                    createdAt: '2026-11-16 09:00',
+                    assetCount: juryeonMasterDataset.length,
+                    snapshot: JSON.parse(JSON.stringify(juryeonMasterDataset))
+                }
+            ];
+            currentAppVersion = 'v1.0.0';
+        }
+
+        function saveVersionsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_VERSIONS, JSON.stringify(archiveVersions));
+            } catch (e) {
+                showToast('저장 공간이 부족하여 버전 백업에 실패했습니다.', false);
+            }
+        }
+
+        function getNextSuggestedVersion(verStr) {
+            const m = String(verStr || 'v1.0.0').match(/^v?(\d+)\.(\d+)\.(\d+)$/);
+            if (!m) return 'v1.1.0';
+            return `v${m[1]}.${Number(m[2]) + 1}.0`;
+        }
+
+        function handleCreateVersionSnapshot(event) {
+            event.preventDefault();
+            const tagEl = document.getElementById('version-tag-input');
+            const noteEl = document.getElementById('version-note-input');
+            const version = (tagEl?.value || '').trim();
+            const note = (noteEl?.value || '').trim();
+
+            if (!version || !note) {
+                showToast('버전 번호와 변경 내역 메모를 입력해주세요.', false);
+                return;
+            }
+
+            const now = new Date();
+            const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            archiveVersions.unshift({
+                id: 'ver_' + Date.now(),
+                version,
+                note,
+                createdAt: stamp,
+                assetCount: juryeonMasterDataset.length,
+                snapshot: JSON.parse(JSON.stringify(juryeonMasterDataset))
+            });
+
+            currentAppVersion = version;
+            saveVersionsToStorage();
+            renderVersionsList();
+            if (noteEl) noteEl.value = '';
+            showToast(`서첩 버전 '${version}' 스냅샷이 저장되었습니다.`, true);
+        }
+
+        function restoreArchiveVersion(versionId) {
+            const target = archiveVersions.find(v => v.id === versionId);
+            if (!target || !Array.isArray(target.snapshot)) return;
+
+            juryeonMasterDataset = JSON.parse(JSON.stringify(target.snapshot));
+            currentAppVersion = target.version;
+            saveAssetsToStorage();
+            calculateThemeCounts();
+            updateThemeQuickActionBanner();
+            renderVersionsList();
+
+            if (activeSelectedAssetId) {
+                const found = juryeonMasterDataset.find(a => a.id === activeSelectedAssetId);
+                if (found) {
+                    openAssetDetail(found.id);
+                } else {
+                    goHomeCover();
+                }
+            } else if (activeThemeFilter !== '전체') {
+                renderFolderAssetsList();
+            }
+
+            showToast(`서첩 데이터가 '${target.version}' 버전으로 복원되었습니다.`, true);
+        }
+
+        function deleteArchiveVersion(versionId) {
+            if (archiveVersions.length <= 1) {
+                showToast('최소 1개의 기준 버전은 유지해야 합니다.', false);
+                return;
+            }
+            const idx = archiveVersions.findIndex(v => v.id === versionId);
+            if (idx === -1) return;
+            const removed = archiveVersions.splice(idx, 1)[0];
+            currentAppVersion = archiveVersions[0]?.version || 'v1.0.0';
+            saveVersionsToStorage();
+            renderVersionsList();
+            showToast(`버전 '${removed.version}' 이력이 삭제되었습니다.`, true);
+        }
+
+        function renderVersionsList() {
+            const listEl = document.getElementById('settings-versions-list');
+            const badgeEl = document.getElementById('version-total-count-badge');
+            const currentBadgeEl = document.getElementById('current-app-version-badge');
+            const tagInputEl = document.getElementById('version-tag-input');
+
+            if (badgeEl) badgeEl.textContent = `총 ${archiveVersions.length}개 버전`;
+            if (currentBadgeEl) currentBadgeEl.textContent = currentAppVersion;
+            if (tagInputEl && !tagInputEl.value) {
+                tagInputEl.value = getNextSuggestedVersion(currentAppVersion);
+            }
+            if (!listEl) return;
+
+            listEl.innerHTML = archiveVersions.map((ver, idx) => `
+                <div class="p-3 rounded-xl bg-white dark:bg-stone-900 border ${idx === 0 ? 'border-amber-500/60' : 'border-stone-200 dark:border-stone-800'} flex flex-wrap items-center justify-between gap-2">
+                    <div class="space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded bg-[#4a321f] text-[#e6c37a] font-mono font-bold text-[11px]">${escapeHtml(ver.version)}</span>
+                            ${idx === 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">최신</span>` : ''}
+                            <span class="text-[11px] font-bold text-stone-800 dark:text-stone-100">${escapeHtml(ver.note)}</span>
+                        </div>
+                        <p class="text-[10px] text-stone-500">기록일시: ${escapeHtml(ver.createdAt)} · 포함 유산 ${ver.assetCount}건</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="restoreArchiveVersion('${ver.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[11px] transition flex items-center gap-1">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>이 버전 복원</span>
+                        </button>
+                        <button type="button" onclick="deleteArchiveVersion('${ver.id}')" title="버전 삭제" class="w-7 h-7 rounded-lg bg-stone-100 hover:bg-red-50 text-stone-500 hover:text-red-600 flex items-center justify-center transition">
+                            <i class="fa-solid fa-trash-can text-[11px]"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* 홈 표지 및 전체 유산의 모든 입력·수정사항 통합 저장 */
+        function saveAllHomeChanges() {
+            const modalEl = document.getElementById('add-asset-modal');
+            const isModalOpen = modalEl && !modalEl.classList.contains('hidden');
+
+            if (isModalOpen) {
+                const buildingVal = (document.getElementById('ins-building')?.value || '').trim();
+                if (buildingVal) {
+                    const submittedAsset = collectModalFormAssetObject();
+                    if (editingAssetId) {
+                        const targetIdx = juryeonMasterDataset.findIndex(a => a.id === editingAssetId);
+                        if (targetIdx !== -1) {
+                            submittedAsset.id = editingAssetId;
+                            juryeonMasterDataset[targetIdx] = submittedAsset;
+                        } else {
+                            juryeonMasterDataset.unshift(submittedAsset);
+                        }
+                    } else {
+                        juryeonMasterDataset.unshift(submittedAsset);
+                        editingAssetId = submittedAsset.id;
+                    }
+                }
+            }
+
+            // 표지면 주련 판각 교체 이미지 상태 보존
+            try {
+                const coverImages = {};
+                [1, 2].forEach(slotNum => {
+                    const imgEl = document.querySelector(`#cover-pillar-${slotNum}-content img`);
+                    if (imgEl && imgEl.src) {
+                        coverImages[slotNum] = imgEl.src;
+                    }
+                });
+                if (Object.keys(coverImages).length > 0) {
+                    localStorage.setItem(STORAGE_KEY_COVER_PILLARS, JSON.stringify(coverImages));
+                }
+            } catch (e) {
+                console.warn('표지 주련 이미지 저장 중 오류:', e);
+            }
+
+            saveAssetsToStorage();
+            calculateThemeCounts();
+            updateThemeQuickActionBanner();
+
+            if (activeSelectedAssetId) {
+                const currentAsset = juryeonMasterDataset.find(a => a.id === activeSelectedAssetId);
+                const detailZone = document.getElementById('individual-asset-dashboard-zone');
+                if (currentAsset && detailZone) {
+                    detailZone.innerHTML = buildAssetDashboardHTML(currentAsset);
+                }
+            } else if (activeThemeFilter !== '전체') {
+                renderFolderAssetsList();
+            }
+
+            showToast(`총 ${juryeonMasterDataset.length}건의 문화유산 및 홈 표지 수정사항이 모두 저장되었습니다.`, true);
+        }
+
+        /* 저장된 표지면 주련 이미지 복원 */
+        function restoreCoverPillarImages() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_COVER_PILLARS);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                [1, 2].forEach(slotNum => {
+                    if (parsed[slotNum]) {
+                        const contentEl = document.getElementById(`cover-pillar-${slotNum}-content`);
+                        if (contentEl) {
+                            contentEl.className = "w-full h-full";
+                            contentEl.innerHTML = `<img src="${parsed[slotNum]}" alt="표지 주련 ${slotNum}" class="w-full h-full object-cover">`;
+                        }
+                    }
+                });
+            } catch (e) {
+                console.warn('표지 주련 이미지 복원 중 오류:', e);
+            }
+        }
+
+        /* 로컬 스토리지에서 유산 데이터 불러오기 */
+        function loadAssetsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_ASSETS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        juryeonMasterDataset = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('저장된 데이터를 불러오는 중 오류가 발생했습니다.', e);
+            }
+            juryeonMasterDataset = JSON.parse(JSON.stringify(defaultJuryeonDataset));
+        }
+
+        /* 로컬 스토리지에 유산 데이터 저장하기 */
+        function saveAssetsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_ASSETS, JSON.stringify(juryeonMasterDataset));
+            } catch (e) {
+                showToast("브라우저 저장 공간이 부족하여 일부 데이터가 저장되지 않았습니다.", false);
+            }
+        }
+
+        /* 테마별 유산 개수 계산 및 표지 폴더 카운트 갱신 */
+        function calculateThemeCounts() {
+            const counts = {
+                '전통가옥': 0,
+                '정자': 0,
+                '서원': 0,
+                '사당': 0,
+                '향교': 0,
+                '사찰': 0
+            };
+
+            juryeonMasterDataset.forEach(item => {
+                if (Object.prototype.hasOwnProperty.call(counts, item.theme)) {
+                    counts[item.theme]++;
+                }
+            });
+
+            const idMap = {
+                '전통가옥': 'count-house',
+                '정자': 'count-pavilion',
+                '서원': 'count-seowon',
+                '사당': 'count-sadang',
+                '향교': 'count-hyanggyo',
+                '사찰': 'count-temple'
+            };
+
+            Object.keys(idMap).forEach(themeKey => {
+                const el = document.getElementById(idMap[themeKey]);
+                if (el) el.textContent = `${counts[themeKey]}건`;
+            });
+        }
+
+        /* 표지 하단 테마 빠른 실행 바 상태 갱신 */
+        function updateThemeQuickActionBanner() {
+            const badge = document.getElementById('active-theme-status-badge');
+            const guide = document.getElementById('active-theme-guide-text');
+            const addLabel = document.getElementById('btn-theme-quick-add-label');
+
+            const isAll = !activeThemeFilter || activeThemeFilter === '전체';
+            if (badge) badge.textContent = isAll ? '전체 폴더' : `${activeThemeFilter} 폴더`;
+            if (guide) {
+                guide.textContent = isAll
+                    ? '테마 폴더를 선택하여 해당 유산을 등록·수정·검토할 수 있습니다.'
+                    : `'${activeThemeFilter}' 폴더의 주련 문화유산을 바로 등록하거나 수정·검토할 수 있습니다.`;
+            }
+            if (addLabel) {
+                addLabel.textContent = isAll ? '테마 신규등록' : `${activeThemeFilter} 신규등록`;
+            }
+
+            const btnMap = {
+                '전통가옥': 'theme-btn-house',
+                '정자': 'theme-btn-pavilion',
+                '서원': 'theme-btn-seowon',
+                '사당': 'theme-btn-sadang',
+                '향교': 'theme-btn-hyanggyo',
+                '사찰': 'theme-btn-temple'
+            };
+
+            Object.keys(btnMap).forEach(themeKey => {
+                const btn = document.getElementById(btnMap[themeKey]);
+                if (!btn) return;
+                if (activeThemeFilter === themeKey) {
+                    btn.classList.add('ring-2', 'ring-amber-700', 'bg-amber-50/90', 'border-amber-600');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-amber-700', 'bg-amber-50/90', 'border-amber-600');
+                }
+            });
+        }
+
+        /* 홈 표지 화면으로 즉시 복귀 */
+        function goHomeCover() {
+            activeThemeFilter = '전체';
+            activeSelectedAssetId = null;
+            const searchInput = document.getElementById('main-search-input');
+            if (searchInput) searchInput.value = '';
+
+            const coverSec = document.getElementById('cover-hero-section');
+            const breadcrumbBar = document.getElementById('archive-breadcrumb-bar');
+            const listZone = document.getElementById('folder-assets-list-zone');
+            const detailZone = document.getElementById('individual-asset-dashboard-zone');
+            const folderNameEl = document.getElementById('breadcrumb-folder-name');
+            const sepEl = document.getElementById('breadcrumb-separator');
+            const assetNameEl = document.getElementById('breadcrumb-asset-name');
+
+            if (coverSec) coverSec.classList.remove('hidden');
+            if (breadcrumbBar) breadcrumbBar.classList.add('hidden');
+            if (listZone) listZone.classList.add('hidden');
+            if (detailZone) detailZone.classList.add('hidden');
+            if (folderNameEl) folderNameEl.textContent = '전통건축 전체 목록';
+            if (sepEl) sepEl.classList.add('hidden');
+            if (assetNameEl) assetNameEl.classList.add('hidden');
+
+            updateThemeQuickActionBanner();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* 표지에서 테마 폴더 클릭 시 해당 테마 폴더의 개별 유산 목록으로 입장 */
+        function enterThemeFromCover(themeName) {
+            selectTheme(themeName);
+            const coverSec = document.getElementById('cover-hero-section');
+            if (coverSec) coverSec.classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* 테마 폴더 선택 및 목록 보기 전환 */
+        function selectTheme(themeName) {
+            activeThemeFilter = themeName || '전체';
+            activeSelectedAssetId = null;
+            const keyword = (document.getElementById('main-search-input')?.value || '').trim();
+            const isHomeState = activeThemeFilter === '전체' && !keyword;
+
+            if (isHomeState) {
+                goHomeCover();
+                return;
+            }
+
+            const coverSec = document.getElementById('cover-hero-section');
+            const breadcrumbBar = document.getElementById('archive-breadcrumb-bar');
+            const listZone = document.getElementById('folder-assets-list-zone');
+            const detailZone = document.getElementById('individual-asset-dashboard-zone');
+            const folderNameEl = document.getElementById('breadcrumb-folder-name');
+            const sepEl = document.getElementById('breadcrumb-separator');
+            const assetNameEl = document.getElementById('breadcrumb-asset-name');
+
+            if (coverSec) coverSec.classList.add('hidden');
+            if (breadcrumbBar) breadcrumbBar.classList.remove('hidden');
+            if (listZone) listZone.classList.remove('hidden');
+            if (detailZone) detailZone.classList.add('hidden');
+            if (folderNameEl) {
+                folderNameEl.textContent = activeThemeFilter === '전체'
+                    ? `'${keyword}' 검색 결과`
+                    : `${activeThemeFilter} 폴더`;
+            }
+            if (sepEl) sepEl.classList.add('hidden');
+            if (assetNameEl) assetNameEl.classList.add('hidden');
+
+            updateThemeQuickActionBanner();
+            renderFolderAssetsList();
+        }
+
+        /* 검색어 입력 처리 */
+        function handleSearch() {
+            const keyword = (document.getElementById('main-search-input')?.value || '').trim();
+            if (!keyword && activeThemeFilter === '전체' && !activeSelectedAssetId) {
+                goHomeCover();
+                return;
+            }
+            if (activeSelectedAssetId) {
+                exitToPillarList();
+            } else {
+                selectTheme(activeThemeFilter);
+            }
+        }
+
+        /* 신규 유산 등록 모달 열기 (표지면 현재 선택된 폴더와 상호 연동) */
+        function openAddAssetModal() {
+            editingAssetId = null;
+            const form = document.getElementById('new-asset-form');
+            if (form) form.reset();
+
+            const themeSelect = document.getElementById('ins-theme');
+            if (themeSelect) {
+                if (activeThemeFilter && activeThemeFilter !== '전체') {
+                    themeSelect.value = activeThemeFilter;
+                } else {
+                    themeSelect.value = '전통가옥';
+                }
+            }
+
+            modalGalleryFrames = DEFAULT_FRAME_LABELS.map(label => ({ label, img: null }));
+            renderModalGalleryFrames();
+
+            clientBase64PillarRowArray = {};
+            const pillarsContainer = document.getElementById('dynamic-pillars-container');
+            if (pillarsContainer) pillarsContainer.innerHTML = '';
+            currentPillarCount = 0;
+            pillarSeq = 0;
+            addNewPillarRow({ pillarNum: '', hanja: '', read: '', topPad: 14, bottomPad: 14 });
+            addNewPillarRow({ pillarNum: '', hanja: '', read: '', topPad: 14, bottomPad: 14 });
+
+            const coupletsContainer = document.getElementById('dynamic-couplets-container');
+            if (coupletsContainer) coupletsContainer.innerHTML = '';
+            currentCoupletCount = 0;
+            coupletSeq = 0;
+            addNewCoupletRow({ title: '제1대구 (1·2번 기둥)', hanja: '', read: '', mean: '' });
+            addNewCoupletRow({ title: '제2대구 (3·4번 기둥)', hanja: '', read: '', mean: '' });
+
+            modalExtraImages = [];
+            renderExtraImagesPreview();
+            syncModalPinnedBuildingName();
+            switchModalPage(1);
+
+            const modal = document.getElementById('add-asset-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        /* 기존 유산 정보 수정 모달 열기 */
+        function openEditAssetModal(assetId) {
+            const asset = juryeonMasterDataset.find(a => a.id === assetId);
+            if (!asset) return;
+
+            editingAssetId = asset.id;
+            const form = document.getElementById('new-asset-form');
+            if (form) form.reset();
+
+            if (document.getElementById('ins-theme')) document.getElementById('ins-theme').value = asset.theme || (activeThemeFilter !== '전체' ? activeThemeFilter : '전통가옥');
+            if (document.getElementById('ins-building')) document.getElementById('ins-building').value = asset.buildingName || '';
+            if (document.getElementById('ins-hall')) document.getElementById('ins-hall').value = asset.hallName || '';
+            if (document.getElementById('ins-asset-type')) document.getElementById('ins-asset-type').value = asset.assetType || '';
+            if (document.getElementById('ins-build-period')) document.getElementById('ins-build-period').value = asset.buildPeriod || '';
+            if (document.getElementById('ins-location')) document.getElementById('ins-location').value = asset.locationInfo || '';
+
+            if (asset.archSpec) {
+                if (document.getElementById('ins-plan-shape')) document.getElementById('ins-plan-shape').value = asset.archSpec.planShape || '';
+                if (document.getElementById('ins-plan-scale')) document.getElementById('ins-plan-scale').value = asset.archSpec.planScale || '';
+                if (document.getElementById('ins-roof-shape')) document.getElementById('ins-roof-shape').value = asset.archSpec.roofShape || '';
+                if (document.getElementById('ins-roof-eaves')) document.getElementById('ins-roof-eaves').value = asset.archSpec.roofEaves || '';
+                if (document.getElementById('ins-roof-finish')) document.getElementById('ins-roof-finish').value = asset.archSpec.roofFinish || '';
+                if (document.getElementById('ins-struct-bracket')) document.getElementById('ins-struct-bracket').value = asset.archSpec.structBracket || '';
+                if (document.getElementById('ins-struct-frame')) document.getElementById('ins-struct-frame').value = asset.archSpec.structFrame || '';
+            }
+
+            modalGalleryFrames = asset.galleryFrames && asset.galleryFrames.length > 0
+                ? asset.galleryFrames.map(f => ({ ...f }))
+                : DEFAULT_FRAME_LABELS.map(label => ({ label, img: null }));
+            renderModalGalleryFrames();
+
+            clientBase64PillarRowArray = {};
+            const pillarsContainer = document.getElementById('dynamic-pillars-container');
+            if (pillarsContainer) pillarsContainer.innerHTML = '';
+            currentPillarCount = 0;
+            pillarSeq = 0;
+
+            if (asset.lines && asset.lines.length > 0) {
+                asset.lines.forEach(l => addNewPillarRow(l));
+            } else {
+                addNewPillarRow({ pillarNum: '', hanja: '', read: '', topPad: 14, bottomPad: 14 });
+                addNewPillarRow({ pillarNum: '', hanja: '', read: '', topPad: 14, bottomPad: 14 });
+            }
+
+            const coupletsContainer = document.getElementById('dynamic-couplets-container');
+            if (coupletsContainer) coupletsContainer.innerHTML = '';
+            currentCoupletCount = 0;
+            coupletSeq = 0;
+
+            if (asset.couplets && asset.couplets.length > 0) {
+                asset.couplets.forEach(c => addNewCoupletRow(c));
+            } else {
+                addNewCoupletRow({ title: '제1대구 (1·2번 기둥)', hanja: '', read: '', mean: '' });
+            }
+
+            if (document.getElementById('ins-author')) document.getElementById('ins-author').value = asset.authorInfo || '';
+            if (document.getElementById('ins-source')) document.getElementById('ins-source').value = asset.sourceInfo || '';
+            if (document.getElementById('ins-opinion')) document.getElementById('ins-opinion').value = asset.opinionText || '';
+            if (document.getElementById('ins-etc-notes')) document.getElementById('ins-etc-notes').value = asset.etcNotes || '';
+
+            modalExtraImages = asset.extraImages
+                ? asset.extraImages.map(item => typeof item === 'string' ? { src: item, scale: 100 } : { src: item.src, scale: Number(item.scale) || 100 })
+                : [];
+            renderExtraImagesPreview();
+            syncModalPinnedBuildingName();
+            switchModalPage(1);
+
+            const modal = document.getElementById('add-asset-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeAddAssetModal() {
+            const modal = document.getElementById('add-asset-modal');
+            if (modal) modal.classList.add('hidden');
+            editingAssetId = null;
+        }
+
+        function switchModalPage(pageNum) {
+            [1, 2, 3].forEach(p => {
+                const pageEl = document.getElementById(`modal-page-${p}`);
+                const tabEl = document.getElementById(`modal-tab-${p}`);
+                if (pageEl) pageEl.classList.toggle('hidden', p !== pageNum);
+                if (tabEl) {
+                    if (p === pageNum) {
+                        tabEl.className = "py-2 px-3 rounded-xl bg-amber-700 text-white shadow-sm transition text-center";
+                    } else {
+                        tabEl.className = "py-2 px-3 rounded-xl bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-800 hover:border-amber-600 transition text-center";
+                    }
+                }
+            });
+            const modalBody = document.querySelector('#new-asset-form');
+            if (modalBody) modalBody.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* 2번: 건조물 사진 액자 렌더링 및 관리 */
+        function renderModalGalleryFrames() {
+            const grid = document.getElementById('gallery-frames-grid');
+            if (!grid) return;
+
+            grid.innerHTML = modalGalleryFrames.map((frame, i) => `
+                <div class="rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 overflow-hidden flex flex-col">
+                    <label class="aspect-[4/3] w-full traditional-lattice-bg flex items-center justify-center cursor-pointer overflow-hidden relative group">
+                        ${frame.img
+                            ? `<img src="${frame.img}" alt="${escapeHtml(frame.label)}" class="w-full h-full object-cover">`
+                            : `<div class="text-center p-2 text-stone-500 space-y-1">
+                                    <i class="fa-solid fa-camera text-amber-700 text-base"></i>
+                                    <div class="text-[10px] font-bold">사진 선택 (${i + 1})</div>
+                               </div>`
+                        }
+                        <input type="file" accept="image/*" class="hidden" onchange="handleGalleryFrameUpload(event, ${i})">
+                    </label>
+                    <div class="p-1.5 bg-stone-50 dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 flex items-center gap-1">
+                        <input type="text" value="${escapeHtml(frame.label)}" oninput="updateGalleryFrameLabel(${i}, this.value)" placeholder="도판 설명" class="w-full text-[11px] font-bold text-stone-700 dark:text-stone-200 bg-transparent outline-none">
+                        ${modalGalleryFrames.length > 1
+                            ? `<button type="button" onclick="removeModalGalleryFrame(${i})" title="액자 삭제" class="text-stone-400 hover:text-red-600 px-1"><i class="fa-solid fa-xmark"></i></button>`
+                            : ''
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addModalGalleryFrame() {
+            if (modalGalleryFrames.length >= 6) {
+                showToast("건조물 사진 액자는 최대 6개까지 추가할 수 있습니다.", false);
+                return;
+            }
+            modalGalleryFrames.push({
+                label: `${modalGalleryFrames.length + 1}. 건조물 사진`,
+                img: null
+            });
+            renderModalGalleryFrames();
+        }
+
+        function handleGalleryFrameUpload(event, idx) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            readFileAsDataURL(file, dataUrl => {
+                if (modalGalleryFrames[idx]) {
+                    modalGalleryFrames[idx].img = dataUrl;
+                    renderModalGalleryFrames();
+                }
+            });
+        }
+
+        function updateGalleryFrameLabel(idx, val) {
+            if (modalGalleryFrames[idx]) {
+                modalGalleryFrames[idx].label = val;
+            }
+        }
+
+        function removeModalGalleryFrame(idx) {
+            modalGalleryFrames.splice(idx, 1);
+            renderModalGalleryFrames();
+        }
+
+        /* 계층 1: 유산 폴더 목록 */
+        function renderFolderAssetsList() {
+            const listZone = document.getElementById('folder-assets-list-zone');
+            const badge = document.getElementById('filtered-total-badge');
+            if (!listZone) return;
+
+            const filtered = getFilteredAssets();
+            if (badge) badge.textContent = `폴더: ${filtered.length}개 유산`;
+
+            if (filtered.length === 0) {
+                listZone.innerHTML = `
+                    <div class="col-span-full rounded-2xl border border-dashed border-stone-300 bg-white/80 p-8 text-center space-y-3">
+                        <i class="fa-solid fa-folder-open text-2xl text-amber-800/60"></i>
+                        <p class="text-sm font-traditional font-bold text-stone-700">조건에 해당하는 주련 문화유산 폴더가 없습니다.</p>
+                        <button type="button" onclick="openAddAssetModalForCurrentTheme()" class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">
+                            + 새 주련 유산 등록하기
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            listZone.innerHTML = filtered.map(asset => {
+                return `
+                    <div onclick="openAssetDetail('${asset.id}')" class="group relative rounded-2xl border border-amber-900/20 bg-gradient-to-b from-[#fcf9f2] to-[#f3ead8] dark:from-stone-900 dark:to-stone-950 dark:border-stone-800 p-5 shadow-sm hover:shadow-md hover:border-amber-600 transition flex flex-col justify-between gap-3 cursor-pointer">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-amber-800 text-amber-100 flex items-center justify-center shrink-0 shadow-sm group-hover:bg-amber-700 transition">
+                                <i class="fa-solid fa-folder-closed text-lg"></i>
+                            </div>
+                            <div class="space-y-0.5 overflow-hidden">
+                                <span class="text-[11px] font-bold text-amber-800 dark:text-amber-400 font-traditional">${escapeHtml(asset.theme)}</span>
+                                <h3 class="font-bold text-base font-traditional text-stone-900 dark:text-white leading-snug truncate group-hover:text-amber-900 transition">
+                                    ${escapeHtml(asset.buildingName)}
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* 계층 2: 개별 유산 3페이지 서첩 상세 열람 */
+        function openAssetDetail(assetId) {
+            const asset = juryeonMasterDataset.find(a => a.id === assetId);
+            if (!asset) return;
+
+            activeSelectedAssetId = asset.id;
+            activeDetailPageFilter = 'all';
+
+            const coverSec = document.getElementById('cover-hero-section');
+            const listZone = document.getElementById('folder-assets-list-zone');
+            const detailZone = document.getElementById('individual-asset-dashboard-zone');
+            const folderNameEl = document.getElementById('breadcrumb-folder-name');
+            const sepEl = document.getElementById('breadcrumb-separator');
+            const assetNameEl = document.getElementById('breadcrumb-asset-name');
+
+            if (coverSec) coverSec.classList.add('hidden');
+            if (listZone) listZone.classList.add('hidden');
+            if (detailZone) {
+                detailZone.innerHTML = buildAssetDashboardHTML(asset);
+                detailZone.classList.remove('hidden');
+            }
+            if (folderNameEl) folderNameEl.textContent = `${asset.theme} 폴더`;
+            if (sepEl) sepEl.classList.remove('hidden');
+            if (assetNameEl) {
+                assetNameEl.textContent = asset.buildingName;
+                assetNameEl.classList.remove('hidden');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* 상세 화면에서 현재 폴더 목록으로 복귀 */
+        function exitToPillarList() {
+            selectTheme(activeThemeFilter);
+        }
+
+        /* 상세 서첩 1·2·3페이지 보기 전환 */
+        function switchDetailPageView(pageFilter) {
+            activeDetailPageFilter = pageFilter;
+            const p1 = document.getElementById('detail-sheet-page-1');
+            const p2 = document.getElementById('detail-sheet-page-2');
+            const p3 = document.getElementById('detail-sheet-page-3');
+
+            if (p1) p1.classList.toggle('hidden', pageFilter !== 'all' && pageFilter !== 1);
+            if (p2) p2.classList.toggle('hidden', pageFilter !== 'all' && pageFilter !== 2);
+            if (p3) p3.classList.toggle('hidden', pageFilter !== 'all' && pageFilter !== 3);
+
+            ['all', 1, 2, 3].forEach(key => {
+                const tab = document.getElementById(`detail-tab-${key}`);
+                if (!tab) return;
+                if (key === pageFilter) {
+                    tab.className = "px-3 py-1.5 rounded-xl bg-amber-800 text-white font-bold shadow-sm transition";
+                } else {
+                    tab.className = "px-3 py-1.5 rounded-xl bg-white text-stone-700 border border-stone-200 hover:border-amber-600 font-semibold transition";
+                }
+            });
+        }
+
+        /* 표지 하단 빠른 실행 바 액션들 */
+        function openAddAssetModalForCurrentTheme() {
+            openAddAssetModal();
+            if (activeThemeFilter && activeThemeFilter !== '전체') {
+                const themeSelect = document.getElementById('ins-theme');
+                if (themeSelect) themeSelect.value = activeThemeFilter;
+            }
+        }
+
+        function openThemeQuickEdit() {
+            const candidates = activeThemeFilter === '전체'
+                ? juryeonMasterDataset
+                : juryeonMasterDataset.filter(a => a.theme === activeThemeFilter);
+
+            if (candidates.length === 0) {
+                showToast("수정할 유산이 없습니다. 먼저 신규 유산을 등록해주세요.", false);
+                return;
+            }
+            openEditAssetModal(candidates[0].id);
+        }
+
+        function openThemeQuickReview() {
+            const candidates = activeThemeFilter === '전체'
+                ? juryeonMasterDataset
+                : juryeonMasterDataset.filter(a => a.theme === activeThemeFilter);
+
+            if (candidates.length === 0) {
+                showToast("검토할 유산이 없습니다. 먼저 신규 유산을 등록해주세요.", false);
+                return;
+            }
+            openAssetDetail(candidates[0].id);
+            showToast(`'${candidates[0].buildingName}' 3페이지 서첩 검토 화면을 열었습니다.`, true);
+        }
+
+        /* 모달 상단 건축물 명칭 고정 배지 및 저장하기 버튼 활성화 상태 동기화 */
+        function syncModalPinnedBuildingName() {
+            const val = (document.getElementById('ins-building')?.value || '').trim();
+            const hasBuildingName = val.length > 0;
+            const badge = document.getElementById('modal-pinned-building-badge');
+            if (badge) {
+                badge.textContent = `건축물 명칭: ${val || '미입력'}`;
+            }
+
+            const mainSubmit = document.getElementById('modal-submit-main-btn');
+            if (mainSubmit) {
+                mainSubmit.disabled = !hasBuildingName;
+                mainSubmit.className = hasBuildingName
+                    ? 'px-5 py-2 rounded-xl bg-amber-700 hover:bg-amber-600 text-white font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer'
+                    : 'px-5 py-2 rounded-xl bg-stone-300 text-stone-500 cursor-not-allowed font-bold shadow-sm transition flex items-center gap-1.5';
+            }
+            const quickSaveButtons = document.querySelectorAll('[data-modal-save-btn]');
+            quickSaveButtons.forEach(btn => {
+                btn.disabled = !hasBuildingName;
+                if (hasBuildingName) {
+                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs bg-amber-700 hover:bg-amber-600 text-white font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer';
+                } else {
+                    btn.className = 'px-3.5 py-1.5 rounded-xl text-xs bg-stone-300 text-stone-500 cursor-not-allowed font-bold shadow-sm transition flex items-center gap-1.5';
+                }
+            });
+        }
+
+        /* 토스트 메시지 출력 */
+        function showToast(msg, isSuccess = true) {
+            const toast = document.getElementById('custom-toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = msg;
+            iconEl.className = isSuccess
+                ? "fa-solid fa-circle-check text-emerald-600"
+                : "fa-solid fa-triangle-exclamation text-amber-600";
+
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        /* 다크 모드 전환 */
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        /* 표지면 주련 판각 이미지 직접 교체 */
+        function replaceCoverPillarImage(event, slotNum) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            readFileAsDataURL(file, dataUrl => {
+                const contentEl = document.getElementById(`cover-pillar-${slotNum}-content`);
+                if (contentEl) {
+                    contentEl.className = "w-full h-full";
+                    contentEl.innerHTML = `<img src="${dataUrl}" alt="표지 주련 ${slotNum}" class="w-full h-full object-cover">`;
+                    saveAllHomeChanges();
+                    showToast(`표지면 주련(${slotNum}) 이미지가 교체 및 저장되었습니다.`, true);
+                }
+            });
+        }
+
+        /* 음독 세로 1글자씩 분할 HTML 생성 헬퍼 (상·하단 여백 비율 반영으로 주련 한자와 수평 정렬) */
+        function buildVerticalReadingSlots(readText, heightClass = "h-[360px]", topPad = 14, bottomPad = 14) {
+            const chars = (readText || '').replace(/\s+/g, '').split('');
+            const len = chars.length;
+            let textSizeClass = "text-sm";
+            if (len <= 4) textSizeClass = "text-base";
+            else if (len === 5) textSizeClass = "text-sm";
+            else if (len >= 7) textSizeClass = "text-xs";
+
+            const safeTop = Math.max(0, Math.min(60, Number(topPad) || 0));
+            const safeBottom = Math.max(0, Math.min(60, Number(bottomPad) || 0));
+
+            if (len === 0) {
+                return `<div class="w-8 ${heightClass} bg-stone-100 border border-r-0 border-stone-300 flex items-center justify-center text-[10px] text-stone-400 vertical-text">음독</div>`;
+            }
+
+            return `
+                <div style="padding-top: ${safeTop}%; padding-bottom: ${safeBottom}%;" class="w-8 ${heightClass} bg-stone-100 border border-r-0 border-stone-300 flex flex-col justify-between items-center select-none box-border">
+                    ${chars.map(ch => `<span class="flex-1 flex items-center justify-center font-traditional font-bold ${textSizeClass} text-stone-800 leading-none">${escapeHtml(ch)}</span>`).join('')}
+                </div>
+            `;
+        }
+
+        /* 개별 유산 3페이지 서첩 HTML 조립 (1·2번 1p / 3·4번 2p / 5·6번 3p) */
+        function buildAssetDashboardHTML(asset) {
+            const frames = (asset.galleryFrames && asset.galleryFrames.length > 0)
+                ? asset.galleryFrames
+                : DEFAULT_FRAME_LABELS.map(label => ({ label, img: null }));
+
+            const frameCount = frames.length;
+            let galleryGridClass = "grid grid-cols-1 sm:grid-cols-3 gap-3 justify-center max-w-3xl mx-auto";
+            if (frameCount === 4) {
+                galleryGridClass = "grid grid-cols-1 sm:grid-cols-2 gap-3 justify-center max-w-2xl mx-auto";
+            } else if (frameCount === 2) {
+                galleryGridClass = "grid grid-cols-1 sm:grid-cols-2 gap-3 justify-center max-w-xl mx-auto";
+            } else if (frameCount === 1) {
+                galleryGridClass = "grid grid-cols-1 gap-3 justify-center max-w-sm mx-auto";
+            }
+
+            const galleryHTML = frames.map((frame, i) => `
+                <div class="pdf-avoid-break rounded-xl overflow-hidden border border-stone-300 bg-white flex flex-col shrink-0">
+                    <div class="aspect-[4/3] w-full traditional-lattice-bg flex items-center justify-center overflow-hidden">
+                        ${frame.img
+                            ? `<img src="${frame.img}" alt="${escapeHtml(frame.label)}" class="w-full h-full object-cover">`
+                            : `<div class="text-center p-2 text-stone-400 space-y-1">
+                                    <i class="fa-regular fa-image text-lg text-amber-800/50"></i>
+                                    <div class="text-[10px] font-traditional">빈 액자 (${i + 1}/${frameCount})</div>
+                               </div>`
+                        }
+                    </div>
+                    <div class="px-2 py-1.5 bg-stone-50 border-t border-stone-200 text-[10px] font-bold text-stone-700 truncate text-center">
+                        ${escapeHtml(frame.label || `도판 ${i + 1}`)}
+                    </div>
+                </div>
+            `).join('');
+
+            const lines = asset.lines || [];
+            const pillarsHTML = lines.map((line, idx) => {
+                const hanjaChars = (line.hanja || '').replace(/\s+/g, '').split('');
+                const topPad = line.topPad !== undefined ? Number(line.topPad) : 14;
+                const bottomPad = line.bottomPad !== undefined ? Number(line.bottomPad) : 14;
+                const pNumRaw = line.pillarNum !== undefined && line.pillarNum !== null ? String(line.pillarNum).trim() : '';
+                const hasNumber = /\d/.test(pNumRaw);
+                const pLabel = pNumRaw.includes('번') ? pNumRaw : `기둥번호 ${pNumRaw}번`;
+                return `
+                    <div dir="ltr" class="pdf-avoid-break pillar-unit-wrapper shrink-0 space-y-1.5">
+                        <div class="flex items-stretch shadow-sm">
+                            ${buildVerticalReadingSlots(line.read, "h-[360px]", topPad, bottomPad)}
+                            <div class="pillar-box-and-badge-container">
+                                <div class="min-w-[4.5rem] max-w-[7.5rem] h-[360px] border border-stone-400 bg-[#f6f1e7] overflow-hidden flex items-center justify-center relative">
+                                    ${line.pillarImg
+                                        ? `<img src="${line.pillarImg}" alt="주련${hasNumber ? ` (${pLabel})` : ''}" class="h-full w-auto max-w-none object-contain block">`
+                                        : `<div style="padding-top: ${topPad}%; padding-bottom: ${bottomPad}%;" class="w-24 h-full flex flex-col justify-between items-center bg-gradient-to-b from-[#f7f2e8] to-[#ede4d3] box-border">
+                                                ${hanjaChars.length > 0
+                                                    ? hanjaChars.map(ch => `<span class="flex-1 flex items-center justify-center font-traditional font-bold text-2xl text-stone-900 leading-none">${escapeHtml(ch)}</span>`).join('')
+                                                    : `<span class="text-[11px] text-stone-400 vertical-text">주련 판각</span>`
+                                                }
+                                           </div>`
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        ${hasNumber ? `
+                            <div class="w-full flex justify-end">
+                                <span class="text-xs font-bold text-amber-900 font-traditional bg-amber-100/80 px-2 py-0.5 rounded-md border border-amber-300 text-center">${escapeHtml(pLabel)}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            const couplets = asset.couplets || [];
+            const coupletsHTML = couplets.map((c, i) => `
+                <div class="pdf-avoid-break rounded-xl bg-white border border-stone-300 p-4 space-y-2">
+                    <div class="flex items-center justify-between border-b border-stone-200 pb-1.5">
+                        <span class="font-bold font-traditional text-amber-900 text-xs">${escapeHtml(c.title || `제${i + 1}대구`)}</span>
+                        <span class="text-[10px] text-stone-500 font-mono">주해 #${i + 1}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-traditional font-bold text-stone-900">
+                        <div>원문: ${escapeHtml(c.hanja)}</div>
+                        <div>음독: ${escapeHtml(c.read)}</div>
+                    </div>
+                    <p class="text-xs text-stone-700 leading-relaxed font-traditional bg-stone-50 p-2.5 rounded-lg border border-stone-200">
+                        ${escapeHtml(c.mean)}
+                    </p>
+                </div>
+            `).join('');
+
+            const extraImgs = asset.extraImages || [];
+            const extraImgsHTML = extraImgs.map((item, i) => {
+                const src = typeof item === 'string' ? item : item.src;
+                const scale = typeof item === 'string' ? 100 : (Number(item.scale) || 100);
+                const widthPx = Math.round(240 * (scale / 100));
+                return `
+                    <div style="width: ${widthPx}px; max-width: 100%;" class="pdf-avoid-break rounded-xl overflow-hidden border border-stone-300 bg-white shadow-sm flex flex-col items-center">
+                        <img src="${src}" alt="참고 사진 ${i + 1}" class="w-full h-auto object-contain block">
+                    </div>
+                `;
+            }).join('');
+
+            const arch = asset.archSpec || {};
+
+            return `
+                <div class="space-y-6">
+                    <!-- 상단 제어 바 -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-stone-950 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 shadow-sm no-print">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="exitToPillarList()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-900 dark:hover:bg-stone-800 text-stone-800 dark:text-stone-200 font-bold text-xs transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-arrow-left text-amber-700"></i>
+                                <span>폴더 목록으로</span>
+                            </button>
+                            <span class="text-xs font-bold font-traditional text-amber-900 dark:text-amber-300 bg-amber-100/70 dark:bg-amber-950 px-3 py-1 rounded-lg border border-amber-300/70">
+                                ${escapeHtml(asset.buildingName)} (${escapeHtml(asset.theme)})
+                            </span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex items-center bg-stone-100 dark:bg-stone-900 p-1 rounded-xl border border-stone-200 dark:border-stone-800 text-xs font-bold">
+                                <button type="button" id="detail-tab-all" onclick="switchDetailPageView('all')" class="px-3 py-1.5 rounded-xl bg-amber-800 text-white shadow-sm transition">3페이지 전체</button>
+                                <button type="button" id="detail-tab-1" onclick="switchDetailPageView(1)" class="px-3 py-1.5 rounded-xl text-stone-700 hover:text-stone-900 transition">1페이지</button>
+                                <button type="button" id="detail-tab-2" onclick="switchDetailPageView(2)" class="px-3 py-1.5 rounded-xl text-stone-700 hover:text-stone-900 transition">2페이지</button>
+                                <button type="button" id="detail-tab-3" onclick="switchDetailPageView(3)" class="px-3 py-1.5 rounded-xl text-stone-700 hover:text-stone-900 transition">3페이지</button>
+                            </div>
+                            <button type="button" onclick="openEditAssetModal('${asset.id}')" class="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-pen-to-square text-amber-300"></i>
+                                <span>수정</span>
+                            </button>
+                            <button type="button" onclick="exportSingleAssetPDF('${asset.id}')" class="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-pdf"></i>
+                                <span>PDF 출력</span>
+                            </button>
+                            <button type="button" onclick="deleteAsset('${asset.id}')" title="유산 삭제" class="p-2 rounded-xl bg-stone-100 hover:bg-red-50 text-stone-500 hover:text-red-600 border border-stone-200 transition">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- [A4 세로 인쇄용 3페이지 시트 컨테이너] -->
+                    <div id="asset-a4-pdf-root" class="space-y-6">
+
+                        <!-- ==================== 제 1 페이지 ==================== -->
+                        <div id="detail-sheet-page-1" class="archive-page-sheet rounded-2xl p-5 sm:p-7 space-y-5 relative pdf-page-unit">
+                            <div class="text-center space-y-1 border-b-2 border-amber-900/40 pb-3 pt-0">
+                                <h2 class="text-2xl sm:text-3xl font-bold font-traditional text-stone-900 tracking-tight leading-snug">
+                                    ${escapeHtml(asset.buildingName)}
+                                </h2>
+                                <p class="text-xs text-stone-600 font-traditional">${escapeHtml(asset.locationInfo || '')} · ${escapeHtml(asset.hallName || '')}</p>
+                            </div>
+
+                            <!-- 1. 문화유산 기본정보 -->
+                            <div class="pdf-avoid-break space-y-2.5">
+                                <div class="pdf-keep-with-next flex items-center gap-2 border-l-4 border-amber-800 pl-2.5">
+                                    <span class="w-5 h-5 rounded bg-amber-800 text-white text-xs font-bold flex items-center justify-center">1</span>
+                                    <h4 class="font-bold text-sm font-traditional text-stone-900">문화유산 기본정보</h4>
+                                </div>
+
+                                <div class="pdf-avoid-break grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs border border-stone-300 rounded-xl bg-white p-4 items-center">
+                                    <div class="flex items-center gap-2"><span class="font-bold text-stone-500 w-16 shrink-0 flex justify-between"><span>건</span><span>축</span><span>유</span><span>형</span></span><span class="font-bold text-stone-500">:</span> <span class="text-stone-900 font-semibold">${escapeHtml(asset.theme)}</span></div>
+                                    <div class="flex items-center gap-2"><span class="font-bold text-stone-500 w-16 shrink-0 flex justify-between"><span>문</span><span>화</span><span>유</span><span>산</span></span><span class="font-bold text-stone-500">:</span> <span class="text-stone-900 font-semibold">${escapeHtml(asset.buildingName)}</span></div>
+                                    <div class="flex items-center gap-2"><span class="font-bold text-stone-500 w-16 shrink-0 flex justify-between"><span>종</span><span>별</span></span><span class="font-bold text-stone-500">:</span> <span class="text-stone-900 font-semibold">${escapeHtml(asset.assetType || '미지정')}</span></div>
+                                    <div class="flex items-center gap-2"><span class="font-bold text-stone-500 w-16 shrink-0 flex justify-between"><span>대</span><span>상</span><span>건</span><span>물</span></span><span class="font-bold text-stone-500">:</span> <span class="text-stone-900 font-semibold">${escapeHtml(asset.hallName || '미지정')}</span></div>
+                                    <div class="flex items-center gap-2"><span class="font-bold text-stone-500 w-16 shrink-0 flex justify-between"><span>건</span><span>립</span><span>시</span><span>기</span></span><span class="font-bold text-stone-500">:</span> <span class="text-stone-900 font-semibold">${escapeHtml(asset.buildPeriod || '미지정')}</span></div>
+                                    <div class="sm:col-span-2 flex items-center gap-2"><span class="font-bold text-stone-500 w-16 shrink-0 flex justify-between"><span>소</span><span>재</span><span>지</span></span><span class="font-bold text-stone-500">:</span> <span class="text-stone-900 font-semibold">${escapeHtml(asset.locationInfo || '미지정')}</span></div>
+                                </div>
+
+                                <!-- 건축 제원 표 -->
+                                <div class="pdf-avoid-break overflow-x-auto pt-1">
+                                    <table class="w-full border-collapse border border-stone-400 text-center text-xs bg-white">
+                                        <thead>
+                                            <tr class="bg-stone-200 text-stone-800 font-bold">
+                                                <th colspan="2" class="border border-stone-400 py-1 tracking-[0.25em]">평 면</th>
+                                                <th colspan="3" class="border border-stone-400 py-1 tracking-[0.25em]">지 붕</th>
+                                                <th colspan="2" class="border border-stone-400 py-1 tracking-[0.25em]">구 조</th>
+                                            </tr>
+                                            <tr class="bg-stone-100 text-stone-700 font-semibold">
+                                                <th class="border border-stone-400 py-1 w-[14%]">형태</th>
+                                                <th class="border border-stone-400 py-1 w-[15%]">규모</th>
+                                                <th class="border border-stone-400 py-1 w-[14%]">형태</th>
+                                                <th class="border border-stone-400 py-1 w-[14%]">처마</th>
+                                                <th class="border border-stone-400 py-1 w-[14%]">마감</th>
+                                                <th class="border border-stone-400 py-1 w-[14%]">공포</th>
+                                                <th class="border border-stone-400 py-1 w-[15%]">가구</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="text-stone-800 font-medium">
+                                                <td class="border border-stone-400 py-1.5 px-1">${escapeHtml(arch.planShape || '-')}</td>
+                                                <td class="border border-stone-400 py-1.5 px-1">${escapeHtml(arch.planScale || '-')}</td>
+                                                <td class="border border-stone-400 py-1.5 px-1">${escapeHtml(arch.roofShape || '-')}</td>
+                                                <td class="border border-stone-400 py-1.5 px-1">${escapeHtml(arch.roofEaves || '-')}</td>
+                                                <td class="border border-stone-400 py-1.5 px-1">${escapeHtml(arch.roofFinish || '-')}</td>
+                                                <td class="border border-stone-400 py-1.5 px-1">${escapeHtml(arch.structBracket || '-')}</td>
+                                                <td class="border border-stone-400 py-1.5 px-1">${escapeHtml(arch.structFrame || '-')}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- 2. 건조물 사진 -->
+                            <div class="pdf-avoid-break space-y-2.5 pt-1">
+                                <div class="pdf-keep-with-next flex items-center gap-2 border-l-4 border-amber-800 pl-2.5">
+                                    <span class="w-5 h-5 rounded bg-amber-800 text-white text-xs font-bold flex items-center justify-center">2</span>
+                                    <h4 class="font-bold text-sm font-traditional text-stone-900">건조물 사진</h4>
+                                </div>
+                                <div class="${galleryGridClass}">
+                                    ${galleryHTML}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pdf-force-break"></div>
+
+                        <!-- ==================== 제 2 페이지 (분량에 따라 1~3장 유동 확장) ==================== -->
+                        <div id="detail-sheet-page-2" class="archive-page-sheet rounded-2xl p-6 sm:p-10 space-y-6 relative pdf-page-unit">
+                            <div class="text-right pb-2 border-b border-stone-300 text-xs font-traditional text-stone-500">
+                                ${escapeHtml(asset.buildingName)} · 주련 아카이브 (2페이지)
+                            </div>
+
+                            <!-- 3. 주련 -->
+                            <div class="space-y-3">
+                                <div class="pdf-avoid-break pdf-keep-with-next flex items-center gap-2 border-l-4 border-amber-800 pl-2.5">
+                                    <span class="w-5 h-5 rounded bg-amber-800 text-white text-xs font-bold flex items-center justify-center">3</span>
+                                    <h4 class="font-bold text-sm font-traditional text-stone-900">주련 (柱聯)</h4>
+                                </div>
+
+                                <div class="p-4 rounded-xl bg-white border border-stone-300 overflow-x-auto">
+                                    <div class="flex flex-wrap justify-center gap-6 py-2">
+                                        ${pillarsHTML || `<div class="text-xs text-stone-400 py-6">등록된 주련 기둥이 없습니다.</div>`}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4. 주련 풀이 -->
+                            <div class="space-y-3 pt-2">
+                                <div class="pdf-avoid-break pdf-keep-with-next flex items-center gap-2 border-l-4 border-amber-800 pl-2.5">
+                                    <span class="w-5 h-5 rounded bg-amber-800 text-white text-xs font-bold flex items-center justify-center">4</span>
+                                    <h4 class="font-bold text-sm font-traditional text-stone-900">주련 풀이</h4>
+                                </div>
+
+                                <div class="space-y-3">
+                                    ${coupletsHTML || `<div class="p-4 bg-white rounded-xl border border-stone-300 text-xs text-stone-400 text-center">등록된 주련 풀이가 없습니다.</div>`}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pdf-force-break"></div>
+
+                        <!-- ==================== 제 3 페이지 ==================== -->
+                        <div id="detail-sheet-page-3" class="archive-page-sheet rounded-2xl p-6 sm:p-10 space-y-6 relative pdf-page-unit">
+                            <div class="text-right pb-2 border-b border-stone-300 text-xs font-traditional text-stone-500">
+                                ${escapeHtml(asset.buildingName)} · 주련 아카이브 (3페이지)
+                            </div>
+
+                            <!-- 5. 주련 주해 -->
+                            <div class="space-y-3">
+                                <div class="pdf-avoid-break pdf-keep-with-next flex items-center gap-2 border-l-4 border-amber-800 pl-2.5">
+                                    <span class="w-5 h-5 rounded bg-amber-800 text-white text-xs font-bold flex items-center justify-center">5</span>
+                                    <h4 class="font-bold text-sm font-traditional text-stone-900">주련 주해 및 문헌 근거</h4>
+                                </div>
+
+                                <div class="pdf-avoid-break p-4 rounded-xl bg-white border border-stone-300 space-y-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs border-b border-stone-200 pb-3">
+                                        <div><span class="font-bold text-stone-500">찬자/서체:</span> <span class="text-stone-900 font-semibold">${escapeHtml(asset.authorInfo || '미지정')}</span></div>
+                                        <div><span class="font-bold text-stone-500">출전/문헌:</span> <span class="text-stone-900 font-semibold">${escapeHtml(asset.sourceInfo || '미지정')}</span></div>
+                                    </div>
+                                    <div>
+                                        <h5 class="text-xs font-bold text-stone-700 mb-1.5">상세 주해</h5>
+                                        <p class="pdf-avoid-break text-xs text-stone-800 font-traditional leading-relaxed bg-stone-50 p-6 min-h-[180px] rounded-lg border border-stone-200 whitespace-pre-line">
+                                            ${escapeHtml(asset.opinionText || '주해 내용이 입력되지 않았습니다.')}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 6. 종합 인문·건축 미학 해설 -->
+                            <div class="space-y-3 pt-2">
+                                <div class="pdf-avoid-break pdf-keep-with-next flex items-center gap-2 border-l-4 border-amber-800 pl-2.5">
+                                    <span class="w-5 h-5 rounded bg-amber-800 text-white text-xs font-bold flex items-center justify-center">6</span>
+                                    <h4 class="font-bold text-sm font-traditional text-stone-900">종합 인문·건축 미학 해설</h4>
+                                </div>
+
+                                <div class="p-4 rounded-xl bg-white border border-stone-300 space-y-4">
+                                    <p class="pdf-avoid-break text-xs text-stone-800 font-traditional leading-relaxed bg-stone-50 p-10 min-h-[270px] rounded-lg border border-stone-200 whitespace-pre-line">
+                                        ${escapeHtml(asset.etcNotes || '종합 해설이 입력되지 않았습니다.')}
+                                    </p>
+
+                                    ${extraImgs.length > 0 ? `
+                                        <div class="pdf-avoid-break pt-2 border-t border-stone-200">
+                                            <h5 class="text-xs font-bold text-stone-700 mb-3 text-center">참고 사진 도판</h5>
+                                            <div class="flex flex-wrap justify-center items-center gap-4">
+                                                ${extraImgsHTML}
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* 주련 기둥 유닛 추가 (기본 2개 ~ 최대 10개, 중앙 정렬, 좌측 세로 음독 + 우측 세로 사진 + 상부 한자 주련 박스 중심 기준 정렬) */
+        function addNewPillarRow(presetData = null) {
+            if (currentPillarCount >= 10) {
+                showToast("주련 기둥은 1열 5개씩 최대 2열(10개)까지 등록할 수 있습니다.", false);
+                return;
+            }
+            currentPillarCount++;
+            const rowIdx = ++pillarSeq;
+            const container = document.getElementById('dynamic-pillars-container');
+
+            const initHanja = presetData?.hanja || '';
+            const initRead = presetData?.read || '';
+            const initPillarNum = presetData?.pillarNum !== undefined && presetData?.pillarNum !== null ? String(presetData.pillarNum) : '';
+            const initTopPad = presetData?.topPad !== undefined ? Number(presetData.topPad) : 14;
+            const initBottomPad = presetData?.bottomPad !== undefined ? Number(presetData.bottomPad) : 14;
+
+            if (presetData?.pillarImg) {
+                clientBase64PillarRowArray[rowIdx] = presetData.pillarImg;
+            }
+
+            const unitDiv = document.createElement('div');
+            unitDiv.id = `pillar-unit-${rowIdx}`;
+            unitDiv.setAttribute('dir', 'ltr');
+            unitDiv.className = "pillar-input-unit pillar-unit-wrapper p-2.5 rounded-2xl bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700 shadow-sm space-y-2 w-[166px] shrink-0";
+
+            unitDiv.innerHTML = `
+                <div class="w-full flex items-center justify-between text-[11px] font-bold text-stone-600 dark:text-stone-300">
+                    <div class="flex items-center gap-1">
+                        <span class="text-stone-400">기둥번호:</span>
+                        <input type="text" data-pillar-num value="${escapeHtml(initPillarNum)}" class="w-9 px-1 py-0.5 text-center text-amber-900 dark:text-amber-300 font-mono font-bold bg-stone-100 dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded outline-none focus:border-amber-700">
+                    </div>
+                    ${(rowIdx > 2 || currentPillarCount > 2)
+                        ? `<button type="button" onclick="removePillarRow(${rowIdx})" class="text-stone-400 hover:text-red-600"><i class="fa-solid fa-xmark"></i></button>`
+                        : `<span class="text-[10px] text-stone-400">기본</span>`
+                    }
+                </div>
+
+                <!-- 제시된 이미지 형태: 좌측 세로 음독 칸 + 우측 세로 주련 사진 프레임 -->
+                <div class="flex items-stretch shadow-sm">
+                    <div id="pillar-read-preview-${rowIdx}" style="padding-top: ${initTopPad}%; padding-bottom: ${initBottomPad}%;" class="w-8 h-[280px] bg-stone-100 border border-r-0 border-stone-300 flex flex-col justify-between items-center select-none box-border">
+                        <span class="text-[10px] text-stone-400 vertical-text">음독</span>
+                    </div>
+
+                    <div class="pillar-box-and-badge-container">
+                        <label class="min-w-[3.75rem] max-w-[6.25rem] h-[280px] border border-stone-400 traditional-lattice-bg cursor-pointer overflow-hidden flex items-center justify-center relative group">
+                            <div id="pillar-img-preview-${rowIdx}" class="w-full h-full flex flex-col items-center justify-center text-center p-1 text-stone-500">
+                                ${clientBase64PillarRowArray[rowIdx]
+                                    ? `<img src="${clientBase64PillarRowArray[rowIdx]}" class="h-full w-auto max-w-none object-contain block">`
+                                    : `<i class="fa-solid fa-camera text-amber-700 text-sm mb-1"></i>
+                                       <span class="text-[10px] font-bold leading-tight">세로 주련<br>사진 선택</span>`
+                                }
+                            </div>
+                            <input type="file" accept="image/*" class="hidden" onchange="handlePillarImgUpload(event, ${rowIdx})">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 상·하단 여백/이미지 유무에 따른 음독-한자 수평 위치 미세 보정 -->
+                <div class="w-full bg-stone-50 dark:bg-stone-900 p-1.5 rounded-lg border border-stone-200 dark:border-stone-800 space-y-1 text-[10px]">
+                    <div class="flex items-center justify-between text-stone-500 font-semibold">
+                        <span>한자 수평 맞춤</span>
+                        <span id="pillar-pad-label-${rowIdx}" class="font-mono text-amber-800">${initTopPad}% / ${initBottomPad}%</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <span class="text-stone-400 shrink-0">상</span>
+                        <input type="range" data-pillar-top-pad min="0" max="60" value="${initTopPad}" oninput="syncPillarReadingPadding(${rowIdx})" class="w-full accent-amber-700 h-1 cursor-pointer">
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <span class="text-stone-400 shrink-0">하</span>
+                        <input type="range" data-pillar-bottom-pad min="0" max="60" value="${initBottomPad}" oninput="syncPillarReadingPadding(${rowIdx})" class="w-full accent-amber-700 h-1 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="w-full space-y-1">
+                    <input type="text" data-pillar-hanja value="${escapeHtml(initHanja)}" placeholder="한자 (예: 雲臥懷千古)" class="w-full px-2 py-1 text-[11px] text-center font-traditional font-bold border border-stone-200 dark:border-stone-700 rounded-lg bg-stone-50 dark:bg-stone-900 outline-none focus:border-amber-700">
+                    <input type="text" data-pillar-read value="${escapeHtml(initRead)}" oninput="syncPillarVerticalReading(${rowIdx}, this.value)" placeholder="음독 (예: 운와회천고)" class="w-full px-2 py-1 text-[11px] text-center border border-stone-200 dark:border-stone-700 rounded-lg bg-stone-50 dark:bg-stone-900 outline-none focus:border-amber-700">
+                </div>
+            `;
+
+            container.appendChild(unitDiv);
+            if (initRead) syncPillarVerticalReading(rowIdx, initRead);
+        }
+
+        function syncPillarReadingPadding(rowIdx) {
+            const unit = document.getElementById(`pillar-unit-${rowIdx}`);
+            const box = document.getElementById(`pillar-read-preview-${rowIdx}`);
+            const label = document.getElementById(`pillar-pad-label-${rowIdx}`);
+            if (!unit || !box) return;
+
+            const topVal = Number(unit.querySelector('[data-pillar-top-pad]')?.value ?? 14);
+            const bottomVal = Number(unit.querySelector('[data-pillar-bottom-pad]')?.value ?? 14);
+            box.style.paddingTop = `${topVal}%`;
+            box.style.paddingBottom = `${bottomVal}%`;
+            if (label) label.textContent = `${topVal}% / ${bottomVal}%`;
+        }
+
+        function syncPillarVerticalReading(rowIdx, val) {
+            const box = document.getElementById(`pillar-read-preview-${rowIdx}`);
+            if (!box) return;
+            const chars = (val || '').replace(/\s+/g, '').split('');
+            if (chars.length === 0) {
+                box.innerHTML = `<span class="text-[10px] text-stone-400 vertical-text">음독</span>`;
+                return;
+            }
+            const textSize = chars.length <= 4 ? "text-sm" : (chars.length <= 5 ? "text-xs" : "text-[11px]");
+            box.innerHTML = chars.map(ch =>
+                `<span class="flex-1 flex items-center justify-center font-traditional font-bold ${textSize} text-stone-800">${escapeHtml(ch)}</span>`
+            ).join('');
+        }
+
+        function handlePillarImgUpload(event, rowIdx) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            readFileAsDataURL(file, dataUrl => {
+                clientBase64PillarRowArray[rowIdx] = dataUrl;
+                const preview = document.getElementById(`pillar-img-preview-${rowIdx}`);
+                if (preview) {
+                    preview.innerHTML = `<img src="${dataUrl}" class="h-full w-auto max-w-none object-contain block">`;
+                }
+            });
+        }
+
+        function removePillarRow(rowIdx) {
+            const el = document.getElementById(`pillar-unit-${rowIdx}`);
+            if (el) el.remove();
+            delete clientBase64PillarRowArray[rowIdx];
+            currentPillarCount = document.querySelectorAll('.pillar-input-unit').length;
+        }
+
+        /* 4번: 주련주해 항목 추가 (기본 2개 ~ 최대 10개) */
+        function addNewCoupletRow(presetData = null) {
+            if (currentCoupletCount >= 10) {
+                showToast("주련 풀이 항목은 최대 10개까지 추가할 수 있습니다.", false);
+                return;
+            }
+            currentCoupletCount++;
+            const idx = ++coupletSeq;
+            const container = document.getElementById('dynamic-couplets-container');
+            if (!container) return;
+
+            const initTitle = presetData?.title || `제${idx}대구`;
+            const initHanja = presetData?.hanja || '';
+            const initRead = presetData?.read || '';
+            const initMean = presetData?.mean || '';
+
+            const rowDiv = document.createElement('div');
+            rowDiv.id = `couplet-unit-${idx}`;
+            rowDiv.className = "couplet-input-unit p-3.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700 space-y-2.5";
+
+            rowDiv.innerHTML = `
+                <div class="flex items-center justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-1.5">
+                    <input type="text" data-couplet-title value="${escapeHtml(initTitle)}" placeholder="구분 제목 (예: 제1대구 1·2번 기둥)" class="flex-1 text-xs font-bold font-traditional text-amber-900 dark:text-amber-300 bg-transparent outline-none">
+                    ${(idx > 2 || currentCoupletCount > 2)
+                        ? `<button type="button" onclick="removeCoupletRow(${idx})" class="text-stone-400 hover:text-red-600 text-xs"><i class="fa-solid fa-xmark"></i></button>`
+                        : `<span class="text-[10px] text-stone-400">기본</span>`
+                    }
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" data-couplet-hanja value="${escapeHtml(initHanja)}" placeholder="한자 원문 (예: 古柏晩松追遠碧 春花秋葉感時紅)" class="w-full px-2.5 py-1.5 text-xs font-traditional font-bold border border-stone-200 dark:border-stone-700 rounded-lg bg-stone-50 dark:bg-stone-900 outline-none focus:border-amber-700">
+                    <input type="text" data-couplet-read value="${escapeHtml(initRead)}" placeholder="한글 음독 (예: 고백만송추원벽 춘화추엽감시홍)" class="w-full px-2.5 py-1.5 text-xs border border-stone-200 dark:border-stone-700 rounded-lg bg-stone-50 dark:bg-stone-900 outline-none focus:border-amber-700">
+                </div>
+                <textarea data-couplet-mean rows="2" placeholder="주련 대구 풀이 및 해석을 입력하세요." class="w-full px-2.5 py-1.5 text-xs font-traditional border border-stone-200 dark:border-stone-700 rounded-lg bg-stone-50 dark:bg-stone-900 outline-none focus:border-amber-700">${escapeHtml(initMean)}</textarea>
+            `;
+
+            container.appendChild(rowDiv);
+        }
+
+        function removeCoupletRow(idx) {
+            const el = document.getElementById(`couplet-unit-${idx}`);
+            if (el) el.remove();
+            currentCoupletCount = document.querySelectorAll('.couplet-input-unit').length;
+        }
+
+        /* 6번: 기타 참고 사진 업로드 (중앙정렬 및 배율조절 지원) */
+        function handleExtraImagesUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            files.forEach(file => {
+                readFileAsDataURL(file, dataUrl => {
+                    modalExtraImages.push({ src: dataUrl, scale: 100 });
+                    renderExtraImagesPreview();
+                });
+            });
+            event.target.value = '';
+        }
+
+        function updateExtraImageScale(idx, newScale) {
+            if (!modalExtraImages[idx]) return;
+            const clamped = Math.max(50, Math.min(150, Number(newScale) || 100));
+            modalExtraImages[idx].scale = clamped;
+
+            const card = document.getElementById(`extra-img-card-${idx}`);
+            const label = document.getElementById(`extra-img-scale-label-${idx}`);
+            const slider = document.getElementById(`extra-img-slider-${idx}`);
+            if (card) {
+                card.style.width = `${Math.round(240 * (clamped / 100))}px`;
+            }
+            if (label) {
+                label.textContent = `${clamped}%`;
+            }
+            if (slider) {
+                slider.value = clamped;
+            }
+        }
+
+        function renderExtraImagesPreview() {
+            const grid = document.getElementById('extra-images-preview-grid');
+            if (!grid) return;
+
+            if (modalExtraImages.length === 0) {
+                grid.innerHTML = `<div class="w-full text-center py-4 text-[11px] text-stone-400 border border-dashed border-stone-300 rounded-xl">추가 업로드된 참고 사진이 없습니다.</div>`;
+                return;
+            }
+
+            grid.innerHTML = modalExtraImages.map((item, i) => {
+                const src = typeof item === 'string' ? item : item.src;
+                const scale = typeof item === 'string' ? 100 : (Number(item.scale) || 100);
+                const widthPx = Math.round(240 * (scale / 100));
+                return `
+                    <div id="extra-img-card-${i}" style="width: ${widthPx}px; max-width: 100%;" class="rounded-xl overflow-hidden border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 shadow-sm flex flex-col items-center relative group transition-all">
+                        <div class="w-full relative">
+                            <img src="${src}" class="w-full h-auto object-contain block">
+                            <button type="button" onclick="removeExtraImage(${i})" title="사진 삭제" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/90 hover:bg-red-50 text-red-600 text-xs shadow-sm flex items-center justify-center">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="w-full px-2.5 py-1.5 bg-stone-50 dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 flex items-center gap-1.5 text-[10px]">
+                            <button type="button" onclick="updateExtraImageScale(${i}, ${scale - 10})" title="축소" class="w-5 h-5 rounded bg-stone-200 dark:bg-stone-800 hover:bg-amber-200 text-stone-700 dark:text-stone-200 font-bold flex items-center justify-center">-</button>
+                            <input id="extra-img-slider-${i}" type="range" min="50" max="150" step="5" value="${scale}" oninput="updateExtraImageScale(${i}, this.value)" class="flex-1 accent-amber-700 h-1 cursor-pointer">
+                            <button type="button" onclick="updateExtraImageScale(${i}, ${scale + 10})" title="확대" class="w-5 h-5 rounded bg-stone-200 dark:bg-stone-800 hover:bg-amber-200 text-stone-700 dark:text-stone-200 font-bold flex items-center justify-center">+</button>
+                            <span id="extra-img-scale-label-${i}" class="font-mono font-bold text-amber-800 dark:text-amber-300 w-8 text-right">${scale}%</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeExtraImage(idx) {
+            modalExtraImages.splice(idx, 1);
+            renderExtraImagesPreview();
+        }
+
+        /* 폼 데이터 수집 객체 생성 */
+        function collectModalFormAssetObject() {
+            const pillarUnits = Array.from(document.querySelectorAll('.pillar-input-unit'));
+            const lines = pillarUnits.map(unit => {
+                const idMatch = unit.id.match(/pillar-unit-(\d+)/);
+                const rIdx = idMatch ? Number(idMatch[1]) : 0;
+                const topPad = Number(unit.querySelector('[data-pillar-top-pad]')?.value ?? 14);
+                const bottomPad = Number(unit.querySelector('[data-pillar-bottom-pad]')?.value ?? 14);
+                return {
+                    pillarNum: unit.querySelector('[data-pillar-num]')?.value.trim() || '',
+                    hanja: unit.querySelector('[data-pillar-hanja]')?.value.trim() || '',
+                    read: unit.querySelector('[data-pillar-read]')?.value.trim() || '',
+                    pillarImg: clientBase64PillarRowArray[rIdx] || null,
+                    topPad,
+                    bottomPad
+                };
+            });
+
+            const coupletUnits = Array.from(document.querySelectorAll('.couplet-input-unit'));
+            const couplets = coupletUnits.map(unit => ({
+                title: unit.querySelector('[data-couplet-title]')?.value.trim() || '',
+                hanja: unit.querySelector('[data-couplet-hanja]')?.value.trim() || '',
+                read: unit.querySelector('[data-couplet-read]')?.value.trim() || '',
+                mean: unit.querySelector('[data-couplet-mean]')?.value.trim() || ''
+            })).filter(c => c.hanja || c.read || c.mean);
+
+            return {
+                id: 'asset_' + Date.now(),
+                theme: document.getElementById('ins-theme').value,
+                buildingName: document.getElementById('ins-building').value.trim() || '미상 전통건축물',
+                hallName: document.getElementById('ins-hall').value.trim() || '주요 전각 기둥',
+                assetType: document.getElementById('ins-asset-type').value.trim(),
+                buildPeriod: document.getElementById('ins-build-period').value.trim(),
+                locationInfo: document.getElementById('ins-location').value.trim() || '소재지 미입력',
+                archSpec: {
+                    planShape: document.getElementById('ins-plan-shape').value.trim(),
+                    planScale: document.getElementById('ins-plan-scale').value.trim(),
+                    roofShape: document.getElementById('ins-roof-shape').value.trim(),
+                    roofEaves: document.getElementById('ins-roof-eaves').value.trim(),
+                    roofFinish: document.getElementById('ins-roof-finish').value.trim(),
+                    structBracket: document.getElementById('ins-struct-bracket').value.trim(),
+                    structFrame: document.getElementById('ins-struct-frame').value.trim()
+                },
+                galleryFrames: modalGalleryFrames.map(f => ({ ...f })),
+                lines,
+                couplets,
+                authorInfo: document.getElementById('ins-author').value.trim(),
+                sourceInfo: document.getElementById('ins-source').value.trim(),
+                opinionText: document.getElementById('ins-opinion').value.trim(),
+                etcNotes: document.getElementById('ins-etc-notes').value.trim(),
+                extraImages: modalExtraImages.map(item => typeof item === 'string' ? { src: item, scale: 100 } : { src: item.src, scale: Number(item.scale) || 100 })
+            };
+        }
+
+        /* 임시저장 */
+        function saveDraftToLocalStorage() {
+            try {
+                const draftObj = collectModalFormAssetObject();
+                localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(draftObj));
+                showToast("작성 중인 유산 초안이 임시저장되었습니다.", true);
+            } catch (e) {
+                showToast("임시저장 중 용량 초과 오류가 발생했습니다.", false);
+            }
+        }
+
+        /* 모달 작성 내용 즉시 PDF 저장 */
+        function exportDraftToPDF() {
+            const draftAsset = collectModalFormAssetObject();
+            showToast("작성 중인 3페이지 서첩 PDF를 생성합니다...", true);
+            renderThreePagePDFDocument(draftAsset, `${draftAsset.buildingName || '주련'}_주련서첩_초안.pdf`, "초안 PDF 파일이 저장되었습니다.");
+        }
+
+        /* 개별 유산 상세 화면 PDF 출력 및 삭제 */
+        function exportSingleAssetPDF(assetId) {
+            const asset = juryeonMasterDataset.find(a => a.id === assetId);
+            if (!asset) return;
+            showToast(`'${asset.buildingName}' 3페이지 서첩 PDF를 생성 중입니다...`, true);
+            renderThreePagePDFDocument(asset, `${asset.buildingName}_주련서첩.pdf`, "PDF 파일이 성공적으로 저장되었습니다.");
+        }
+
+        function renderThreePagePDFDocument(asset, filename, successMsg) {
+            const tempWrap = document.createElement('div');
+            tempWrap.style.position = 'fixed';
+            tempWrap.style.left = '-9999px';
+            tempWrap.style.top = '0';
+            tempWrap.style.width = '794px';
+            tempWrap.style.background = '#ffffff';
+            tempWrap.classList.add('pdf-export-mode');
+            tempWrap.innerHTML = buildAssetDashboardHTML(asset);
+
+            const pdfRoot = tempWrap.querySelector('#asset-a4-pdf-root');
+            if (!pdfRoot) return;
+            pdfRoot.classList.remove('space-y-6');
+            // 강제 나눔 요소의 after 중복 제거 (빈 페이지 방지: before 옵션만 사용)
+            pdfRoot.querySelectorAll('.pdf-force-break').forEach(el => {
+                el.style.pageBreakAfter = 'auto';
+                el.style.breakAfter = 'auto';
+            });
+            document.body.appendChild(tempWrap);
+
+            // A4 세로(210mm x 297mm) 기준 출력 영역 비율 자동 산출 (좌우 6mm, 상하 8mm 여백)
+            const marginXmm = 6;
+            const marginYmm = 8;
+            const printableWmm = 210 - marginXmm * 2; // 198mm
+            const printableHmm = 297 - marginYmm * 2; // 281mm
+            const PAGE_CONTENT_HEIGHT_PX = Math.floor(794 * (printableHmm / printableWmm)) - 10;
+            const AUTO_TOP_GAP_PX = Math.round(794 * (6 / printableWmm));
+
+            const sheets = Array.from(pdfRoot.querySelectorAll('.archive-page-sheet'));
+
+            sheets.forEach((sheet) => {
+                sheet.style.paddingTop = `${AUTO_TOP_GAP_PX}px`;
+                sheet.style.paddingBottom = `${AUTO_TOP_GAP_PX}px`;
+                sheet.style.marginTop = '0px';
+
+                // 1페이지 등 단일 A4 높이에 근접한 시트는 높이를 자동 미세 조정해 불필요한 2장 넘김 방지
+                const initialSheetHeight = sheet.getBoundingClientRect().height;
+                if (initialSheetHeight > PAGE_CONTENT_HEIGHT_PX && initialSheetHeight <= PAGE_CONTENT_HEIGHT_PX * 1.12) {
+                    const fitScale = (PAGE_CONTENT_HEIGHT_PX - 6) / initialSheetHeight;
+                    sheet.style.zoom = String(fitScale);
+                }
+
+                // 여러 페이지로 자동 확장되는 시트(2·3페이지)는 세부 블록이 페이지 경계에 걸치지 않도록 자동 페이지 나눔
+                const allAvoidBlocks = Array.from(sheet.querySelectorAll('.pdf-avoid-break'));
+                for (let idx = 0; idx < allAvoidBlocks.length; idx++) {
+                    const block = allAvoidBlocks[idx];
+                    const sheetRect = sheet.getBoundingClientRect();
+                    const rect = block.getBoundingClientRect();
+                    const relTop = rect.top - sheetRect.top;
+                    let blockHeight = rect.height;
+
+                    if (block.classList.contains('pdf-keep-with-next')) {
+                        const nextBlock = allAvoidBlocks[idx + 1];
+                        if (nextBlock) {
+                            const nextRect = nextBlock.getBoundingClientRect();
+                            blockHeight = Math.max(blockHeight, nextRect.bottom - rect.top);
+                        }
+                    }
+
+                    if (blockHeight <= 0 || blockHeight >= PAGE_CONTENT_HEIGHT_PX - 16) continue;
+
+                    const pageStartIdx = Math.floor(relTop / PAGE_CONTENT_HEIGHT_PX);
+                    const pageEndIdx = Math.floor((relTop + blockHeight - 1) / PAGE_CONTENT_HEIGHT_PX);
+
+                    if (pageEndIdx > pageStartIdx) {
+                        const nextPageStart = (pageStartIdx + 1) * PAGE_CONTENT_HEIGHT_PX;
+                        const pushDown = Math.ceil(nextPageStart - relTop) + AUTO_TOP_GAP_PX;
+                        const currentMarginTop = parseFloat(window.getComputedStyle(block).marginTop) || 0;
+                        block.style.marginTop = `${currentMarginTop + pushDown}px`;
+                    }
+                }
+            });
+
+            const opt = {
+                margin: [marginYmm, marginXmm, marginYmm, marginXmm],
+                filename: filename || '주련서첩.pdf',
+                image: { type: 'jpeg', quality: 0.96 },
+                html2canvas: { scale: 2, useCORS: true, logging: false },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: {
+                    mode: ['css', 'legacy'],
+                    before: '.pdf-force-break',
+                    avoid: ['.pdf-avoid-break', '.pdf-keep-with-next', '.pillar-unit-wrapper', 'table', 'tr', 'img']
+                }
+            };
+
+            if (typeof html2pdf !== 'undefined') {
+                html2pdf().set(opt).from(pdfRoot).save().then(() => {
+                    document.body.removeChild(tempWrap);
+                    showToast(successMsg || "PDF 출력이 완료되었습니다.", true);
+                }).catch(err => {
+                    console.error('PDF 생성 오류:', err);
+                    document.body.removeChild(tempWrap);
+                    window.print();
+                });
+            } else {
+                document.body.removeChild(tempWrap);
+                window.print();
+            }
+        }
+
+        function deleteAsset(assetId) {
+            const idx = juryeonMasterDataset.findIndex(a => a.id === assetId);
+            if (idx === -1) return;
+            if (!confirm(`'${juryeonMasterDataset[idx].buildingName}' 유산을 삭제할까요?`)) return;
+            const removed = juryeonMasterDataset.splice(idx, 1)[0];
+            saveAssetsToStorage();
+            calculateThemeCounts();
+            updateThemeQuickActionBanner();
+            exitToPillarList();
+            showToast(`'${removed.buildingName}' 유산이 삭제되었습니다.`, true);
+        }
+
+        /* 최종 등록 및 수정 저장 제출 */
+        function triggerModalQuickSave() {
+            const buildingInput = document.getElementById('ins-building');
+
+            if (!buildingInput.value.trim()) {
+                switchModalPage(1);
+                buildingInput.focus();
+                showToast("1번 항목의 '건축물 명칭 *'을 먼저 입력해주세요.", false);
+                return;
+            }
+
+            const form = document.getElementById('new-asset-form');
+            if (form) {
+                form.requestSubmit();
+            }
+        }
+
+        function handleFormSubmission(event) {
+            event.preventDefault();
+            const submittedAsset = collectModalFormAssetObject();
+
+            if (editingAssetId) {
+                const targetIdx = juryeonMasterDataset.findIndex(a => a.id === editingAssetId);
+                if (targetIdx !== -1) {
+                    submittedAsset.id = editingAssetId;
+                    juryeonMasterDataset[targetIdx] = submittedAsset;
+                } else {
+                    juryeonMasterDataset.unshift(submittedAsset);
+                }
+            } else {
+                juryeonMasterDataset.unshift(submittedAsset);
+            }
+
+            const isEditMode = Boolean(editingAssetId);
+            saveAssetsToStorage();
+            calculateThemeCounts();
+            updateThemeQuickActionBanner();
+
+            closeAddAssetModal();
+            selectTheme(submittedAsset.theme);
+            openAssetDetail(submittedAsset.id);
+            showToast(
+                isEditMode
+                    ? `'${submittedAsset.buildingName}' 유산 정보가 수정되었습니다.`
+                    : `'${submittedAsset.buildingName}' 유산이 도감에 등록되었습니다.`,
+                true
+            );
+        }
+
+        /* 이미지 파일 읽기 & 리사이즈 압축 헬퍼 */
+        function readFileAsDataURL(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const maxDim = 1280;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', 0.85));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* XSS 방지용 HTML 이스케이프 */
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+    </script>
+</body>
+</html>
